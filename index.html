@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>人生故事 · 回忆录 — Life Story</title>
+<meta name="description" content="把你的故事，留给家人。Tell your life stories by voice or by typing, and one day they become a book.">
+<style>
+/* 方案二 (Claude's design, approved by Helen): 米白 #f8f4ec page, #fffdf8 cards,
+   sage gradient hero #eef2e7 -> #c3d0b9, deep sage #4f6b52 buttons,
+   warm apricot #e9a96b accents, text #33261c, big text (18-19px body). */
+:root{
+  color-scheme: light dark;
+  --bg:#f8f4ec; --surface:#fffdf8; --surface-warm:#f1ead9;
+  --text:#33261c; --dim:#6f6154; --border:#e2d8c3;
+  --accent:#4f6b52; --accent-deep:#3d5541; --accent-soft:#eef2e7;
+  --hero-from:#eef2e7; --hero-to:#c3d0b9;
+  --apricot:#e9a96b; --apricot-deep:#b06f2e;
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#241d16; --surface:#2f2820; --surface-warm:#3a3126;
+    --text:#f3ecdd; --dim:#c4b7a3; --border:#4e4433;
+    --accent:#8fae94; --accent-deep:#b3cbb6; --accent-soft:#33402f;
+    --hero-from:#33402f; --hero-to:#4f6b52;
+    --apricot:#e9a96b; --apricot-deep:#eda963;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
+html,body{overflow-x:clip}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-size:18px; line-height:1.55;
+}
+.font-song{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif}
+button,[role="button"],select,input,textarea{font-family:inherit}
+button,a,label,summary{-webkit-tap-highlight-color:transparent; touch-action:manipulation}
+input,textarea,select{font-size:max(16px,1em)}
+input:not([type="checkbox"]),textarea{-webkit-appearance:none; appearance:none}
+img{max-width:100%}
+h1,h2,h3,h4,p{margin:0}
+main{padding-bottom:calc(7rem + env(safe-area-inset-bottom))}
+.wrap{max-width:1024px; margin:0 auto; padding:0 16px}
+.narrow{max-width:860px; margin:0 auto; padding:0 16px}
+.bookwrap{max-width:680px; margin:0 auto; padding:0 16px}
+.txsub{display:block; font-size:.72em; font-weight:normal; line-height:1.35; opacity:.75}
+
+/* Top bar */
+#topbar{position:sticky; top:0; z-index:30; background:var(--surface); border-bottom:2px solid var(--border); padding-top:env(safe-area-inset-top)}
+#topbar .inner{max-width:1024px; margin:0 auto; padding:8px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px}
+.sitename{background:none; border:none; cursor:pointer; color:var(--accent); font-size:22px; font-weight:700; display:flex; align-items:baseline; gap:8px; min-height:44px; padding:0}
+.sitename .en{font-size:14px; font-weight:500; color:var(--dim)}
+.langgroup{display:flex; flex-wrap:wrap; align-items:center; gap:6px}
+.langchip{min-height:44px; border-radius:999px; padding:0 14px; font-size:16px; cursor:pointer; background:transparent; border:1.5px solid var(--border); color:var(--text)}
+.langchip.on{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700}
+.bilingual-toggle{display:flex; align-items:center; gap:6px; min-height:44px; padding:0 4px; font-size:16px; cursor:pointer}
+.bilingual-toggle input{width:22px; height:22px; accent-color:var(--accent)}
+.secondlang{min-height:44px; border-radius:999px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); padding:0 10px; font-size:16px}
+
+/* Bottom nav */
+#bottomnav{position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--surface); border-top:2px solid var(--border); padding-bottom:env(safe-area-inset-bottom)}
+#bottomnav .inner{max-width:680px; margin:0 auto; display:flex; padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#bottomnav button{flex:1; min-height:70px; background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:16px; color:var(--dim); border-radius:14px}
+#bottomnav button.on{background:var(--accent-soft); color:var(--accent); font-weight:700}
+
+/* Hero */
+.hero{background:linear-gradient(160deg,var(--hero-from),var(--hero-to)); padding:32px 0 40px}
+.hero-grid{display:grid; gap:32px}
+@media (min-width:768px){ .hero-grid{grid-template-columns:1.1fr .9fr; align-items:center} }
+.hero h1{font-size:40px; line-height:1.25; font-weight:700}
+@media (min-width:640px){ .hero h1{font-size:50px} }
+.hero .sub{margin-top:12px; font-size:18px; line-height:1.65}
+.qcard{margin-top:20px; background:var(--surface); border-radius:18px; padding:20px; box-shadow:0 8px 24px -10px rgba(60,80,55,.3)}
+@media (min-width:640px){ .qcard{padding:24px} }
+.qcard .qlabel{font-size:16px; font-weight:500; color:var(--dim)}
+.qcard .qtext{margin-top:6px; font-size:26px; font-weight:700; line-height:1.4}
+@media (min-width:640px){ .qcard .qtext{font-size:28px} }
+.qcard .qtext .txsub{font-size:.6em}
+
+/* Buttons */
+.btn-primary{display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:60px; padding:0 28px; border:none; border-radius:999px; background:var(--accent); color:#fff; font-size:20px; font-weight:700; cursor:pointer}
+.btn-primary:disabled{opacity:.6}
+.btn-big{display:flex; align-items:center; justify-content:center; gap:12px; width:100%; min-height:64px; border:none; border-radius:var(--radius); background:var(--accent); color:#fff; font-size:24px; font-weight:600; cursor:pointer}
+.btn-big:disabled{opacity:.6}
+.btn-pill{display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:0 20px; border-radius:999px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); font-size:18px; cursor:pointer}
+.btn-pill.solid{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+.btn-save{min-height:60px; padding:0 32px; border:none; border-radius:999px; background:var(--accent); color:#fff; font-size:20px; font-weight:700; cursor:pointer}
+.btn-save:disabled{opacity:.6}
+
+/* Album polaroids */
+.album-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px}
+@media (min-width:640px){ .album-grid{gap:24px} }
+@media (min-width:1024px){ .album-grid{grid-template-columns:1fr 1fr 1fr} }
+.polaroid{background:#fff; padding:10px 10px 12px; border-radius:4px; box-shadow:0 10px 24px -12px rgba(40,50,35,.45); margin:0}
+.polaroid button{display:block; width:100%; border:none; background:none; padding:0; cursor:pointer; border-radius:2px}
+.polaroid svg{display:block; width:100%; aspect-ratio:4/3}
+.polaroid figcaption{margin-top:8px; text-align:center; font-size:18px; line-height:1.4; color:#33261c}
+@media (max-width:1023px){ .polaroid.third{grid-column:span 2; width:60%; margin:0 auto} }
+
+/* Steps */
+.steps-grid{display:grid; gap:20px; margin-top:16px}
+@media (min-width:640px){ .steps-grid{grid-template-columns:1fr 1fr 1fr} }
+.step{border-top:3px solid var(--accent); padding-top:12px}
+.step .st{font-size:20px; font-weight:700}
+.step .sd{margin-top:4px; font-size:18px; line-height:1.6}
+
+.section-title{font-size:30px; font-weight:700; line-height:1.3}
+.section{padding:32px 0 8px}
+.hint{margin-top:4px; font-size:16px; color:var(--dim)}
+
+/* Cards, badges */
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px}
+.badges{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px}
+.badge{display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:2px 12px; font-size:14px; background:var(--surface-warm); color:var(--dim)}
+.badge.share{background:var(--accent-soft); color:var(--accent-deep)}
+.badge.sample{background:transparent; border:1px solid var(--apricot)}
+.datetext{font-size:14px; color:var(--dim)}
+.storyphoto{margin-top:16px; width:100%; max-height:60dvh; object-fit:cover; border-radius:var(--radius); border:1px solid var(--border)}
+.storybody{margin-top:16px; font-size:18px; line-height:1.7; white-space:pre-wrap}
+.storybody.bookfont{line-height:1.9}
+.nobody{margin-top:16px; font-size:18px; color:var(--dim)}
+audio.player{margin-top:16px; width:100%}
+.cardactions{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+.cardactions .btn-pill{min-height:44px; font-size:16px; padding:0 16px}
+.btn-danger{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+.dimtext{color:var(--dim)}
+
+/* Library */
+.chipgroup-title{margin-top:24px; font-size:20px; font-weight:600; color:var(--accent)}
+.chips{margin-top:12px; display:flex; flex-wrap:wrap; gap:8px}
+.chip{min-height:48px; border-radius:999px; padding:0 20px; font-size:18px; cursor:pointer; border:2px solid var(--border); background:var(--surface); color:var(--text)}
+.chip.on{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+.chip .txsub{display:inline; margin-left:4px; font-size:.75em}
+.qrow{display:flex; min-height:56px; align-items:center; justify-content:space-between; gap:12px; border-bottom:1.5px solid var(--border); padding:16px 0}
+.qrow .qt{font-size:18px; line-height:1.45}
+.answeredtag{flex:none; border-radius:999px; background:var(--surface-warm); padding:6px 14px; font-size:16px; font-weight:500; color:var(--dim)}
+.answerbtn{flex:none; min-height:48px; border-radius:999px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); padding:0 20px; font-size:18px; cursor:pointer}
+
+/* Forms */
+.flabel{font-size:18px; font-weight:500}
+.field{width:100%; min-height:56px; border:2px solid var(--border); border-radius:var(--radius); background:var(--surface); padding:0 16px; font-size:20px; color:var(--text)}
+textarea.field{min-height:0; padding:12px 16px; font-size:18px; line-height:1.65}
+.errbox{margin-top:24px; border-radius:var(--radius); background:var(--accent-soft); padding:12px 16px; text-align:center; font-size:18px; color:var(--accent-deep)}
+.tipbox{margin-top:8px; border-radius:var(--radius); background:var(--accent-soft); padding:12px 16px; font-size:16px}
+.countline{margin-top:8px; font-size:16px; color:var(--dim)}
+.stepbox{margin-top:32px; border:2px solid var(--apricot); border-radius:var(--radius); background:var(--surface); padding:20px}
+.stepbox h3,.steptitle{font-size:24px; font-weight:600}
+.bigphoto{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; min-height:96px; margin-top:16px; border:none; border-radius:var(--radius); background:var(--accent); color:#fff; padding:16px; cursor:pointer; text-align:center}
+.bigphoto .bp-t{display:flex; align-items:center; gap:8px; font-size:24px; font-weight:700}
+.bigphoto .bp-s{font-size:16px; opacity:.9}
+.modegrid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px}
+.modebtn{display:flex; align-items:center; justify-content:center; gap:8px; min-height:64px; border-radius:var(--radius); font-size:20px; font-weight:600; cursor:pointer; border:2px solid var(--border); background:var(--surface); color:var(--text)}
+.modebtn.on{background:var(--accent); border-color:var(--accent); color:#fff}
+.recwrap{margin-top:32px; display:flex; flex-direction:column; align-items:center}
+.recbtn{width:128px; height:128px; border-radius:50%; border:none; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer}
+@keyframes pulse-ring{0%{box-shadow:0 0 0 0 rgba(79,107,82,.45)}70%{box-shadow:0 0 0 22px rgba(79,107,82,0)}100%{box-shadow:0 0 0 0 rgba(79,107,82,0)}}
+.recording-pulse{animation:pulse-ring 1.6s ease-out infinite}
+@media (prefers-reduced-motion: reduce){ .recording-pulse{animation:none} }
+@keyframes album-glow{from{opacity:.55}to{opacity:.95}}
+.album-glow{animation:album-glow 5s ease-in-out infinite alternate}
+@media (prefers-reduced-motion: reduce){ .album-glow{animation:none} }
+.noticebox{margin-top:16px; width:100%; border-radius:var(--radius); background:var(--accent-soft); padding:12px 16px; text-align:center; font-size:16px}
+
+/* Sharing picker */
+.share-grid{display:grid; grid-template-columns:1fr; gap:12px}
+@media (min-width:640px){ .share-grid{grid-template-columns:1fr 1fr} }
+.share-card{display:flex; align-items:center; gap:12px; min-height:80px; padding:12px 16px; text-align:left; border-radius:var(--radius); cursor:pointer; width:100%; background:var(--surface); border:2px solid var(--border); color:var(--text)}
+.share-card.sel{border:3px solid var(--accent); background:var(--accent-soft)}
+.share-ico{flex:none; width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--surface-warm); color:var(--dim)}
+.share-card.sel .share-ico{background:var(--accent); color:#fff}
+.share-label{display:block; font-size:20px; font-weight:600}
+.share-desc{display:block; font-size:16px; color:var(--dim)}
+.warnbox{margin-top:16px; border:2px solid var(--apricot); border-radius:var(--radius); background:var(--surface-warm); padding:12px 16px; font-size:18px; font-weight:500}
+
+/* Book */
+.book-cover{width:100%; max-width:384px; margin:0 auto; border:4px double var(--apricot); border-radius:6px; background:var(--surface); padding:32px 24px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.book-cover .covtitle{margin-top:24px; font-size:30px; font-weight:700; line-height:1.4}
+.book-cover .covseries{margin-top:12px; letter-spacing:.3em; color:var(--dim)}
+.book-cover .covcount{margin-top:24px; font-size:16px; color:var(--dim)}
+.book-page{border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); padding:24px}
+.book-page .phead{display:flex; align-items:center; justify-content:space-between}
+.book-page .pchap{font-size:16px; color:var(--accent)}
+.book-page .pnum{font-size:14px; color:var(--dim)}
+.book-page h3{margin-top:12px; font-size:24px; font-weight:600; line-height:1.45}
+.book-page h3 .txsub{font-size:.6em}
+.book-page .pfoot{margin-top:20px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px}
+.movebtns{margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.printpanel{margin-top:32px; border:2px solid var(--apricot); border-radius:var(--radius); background:var(--surface); padding:20px}
+.printpanel h3{font-size:24px; font-weight:600; display:flex; align-items:center; gap:8px}
+.printpanel h4{margin-top:24px; font-size:18px; font-weight:600}
+.printpanel ul{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:16px}
+.printpanel .wt{font-size:18px; font-weight:500}
+.printpanel .wd{margin-top:2px; font-size:16px; line-height:1.6; color:var(--dim)}
+
+/* Sign-in placeholder */
+.signin-panel{margin-top:32px; border:2px dashed var(--border); border-radius:var(--radius); background:var(--surface); padding:20px}
+.signin-panel h3{font-size:22px; font-weight:600}
+.signin-panel p{margin-top:8px; font-size:16px; line-height:1.65; color:var(--dim)}
+.signin-panel .btn-big{margin-top:16px; opacity:.55; cursor:not-allowed}
+
+/* Undo bar */
+#undobar{position:fixed; left:0; right:0; bottom:calc(6.25rem + env(safe-area-inset-bottom)); z-index:20; display:none; justify-content:center; padding:0 16px}
+#undobar .inner{display:flex; align-items:center; gap:12px; border-radius:999px; background:var(--accent-deep); color:#fff; padding:8px 8px 8px 20px; box-shadow:0 8px 24px rgba(0,0,0,.25); font-size:16px}
+#undobar button{display:flex; align-items:center; gap:4px; min-height:44px; border:none; border-radius:999px; background:#fff; color:var(--accent-deep); padding:0 16px; font-size:16px; font-weight:600; cursor:pointer}
+
+.center-note{padding:64px 16px 0; text-align:center; font-size:18px; color:var(--dim)}
+.empty-art{width:100%; max-width:300px; margin:0 auto}
+.listcol{display:flex; flex-direction:column; gap:16px; margin-top:24px}
+.backrow{display:flex; align-items:center; gap:12px; padding-top:16px}
+.questionbox{margin-top:16px; border-radius:14px; background:var(--accent-soft); padding:16px 20px}
+.questionbox .qtext{font-size:24px; font-weight:700; line-height:1.45}
+.questionbox .qtext .txsub{font-size:.62em}
+.h2title{padding-top:24px; font-size:30px; font-weight:600}
+.h3title{font-size:24px; font-weight:600}
+
+/* Print: only the book goes on paper — cover on its own first page, every
+   story starts on a fresh page, long stories flow on, photos print whole. */
+@page{size:A4; margin:20mm 18mm}
+@media print{
+  :root{
+    --bg:#ffffff; --surface:#ffffff; --surface-warm:#ffffff;
+    --text:#1c1712; --dim:#4c443a; --border:#b9ac97;
+    --accent:#3d5541; --accent-deep:#3d5541; --accent-soft:#ffffff;
+    --apricot:#b06f2e;
+  }
+  html,body{background:#ffffff !important}
+  #topbar,#bottomnav,#undobar,.print-hide{display:none !important}
+  main{padding-bottom:0 !important}
+  .bookwrap{max-width:none; padding:0}
+  .book-cover{break-after:page; page-break-after:always; box-shadow:none !important}
+  .book-page{
+    break-before:page; page-break-before:always; break-inside:auto;
+    border:none !important; border-radius:0 !important; box-shadow:none !important;
+    padding:0 !important; background:#ffffff !important;
+  }
+  .book-page h3{break-after:avoid; page-break-after:avoid}
+  .book-page p{orphans:3; widows:3}
+  .book-page img{
+    break-inside:avoid; page-break-inside:avoid;
+    object-fit:contain !important; max-height:110mm !important; border:none !important;
+  }
+}
+</style>
+</head>
+<body>
+<header id="topbar"></header>
+<main id="view"></main>
+<div id="undobar"></div>
+<nav id="bottomnav" aria-label="Main pages"></nav>
+<noscript><p style="padding:24px;font-size:18px">这个网站需要打开浏览器脚本（JavaScript）才能用。This website needs JavaScript turned on.</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.LS_DATA = {"STRINGS": {"zh": {"appName": "人生故事 · 回忆录", "genericError": "出了点小问题，请再试一次。", "navHome": "首页", "navWrite": "写故事", "navStories": "我的故事", "navLibrary": "问题库", "mainNavLabel": "主要页面", "language": "语言", "bilingual": "双语", "bilingualOn": "开", "bilingualOff": "关", "secondLangHint": "小字显示：", "introAria": "这个网站是做什么的", "coverAlt": "一本摊开的相册，里面有两张老照片", "heroT": "把你的故事，留给家人", "heroP": "每周一个问题。慢慢讲，想写多少就写多少。每一篇都由你决定给谁看。", "weekQ": "本周的问题", "startW": "开始写", "howT": "三步就好", "sh1": "1 选一个问题", "sh1d": "用本周的问题，或从问题库里挑一个你想讲的。", "sh2": "2 写下来或说出来", "sh2d": "打字，或按手机键盘上的话筒直接说话。可以加老照片。", "sh3": "3 选择给谁看", "sh3d": "只给自己、给家人朋友、给选定的人，或公开。随时可以改。", "pickOther": "换一个问题", "later": "先不写了", "bookNote": "以后，这些故事可以一起印成一本书。", "answerBtn": "写这一题", "writeStoryT": "写一个故事", "intro": "这里是您讲故事、写诗的地方。一生的故事不用一次讲完，想起一点就讲一点，慢慢来。讲好的故事和写的诗都会收好，家人能看到，以后还能做成一本书，留给孩子和孙辈慢慢看。", "step1": "选一个问题，或者翻开相册看看老照片", "step2": "说话录音，或者打字写下来——怎么顺手怎么来", "step3": "选好给谁看，保存好，家人就能看到", "weeklyAria": "本周问题", "weeklyLabel": "本周问题", "voiceBtn": "说话录音", "typeBtn": "打字写下来", "wroteCount": "您已经写了 {n} 篇，在下面的「我的故事」里能看到。", "albumAria": "翻开相册，故事就来了", "albumTitle": "翻开相册，故事就来了", "albumHint": "一张老照片，常常就是一个故事的开头。以后这里会换成你们自己家的照片。", "albumSample": "示例画", "albumNewYear": "一家人的年夜饭", "albumNewYearAlt": "一家人围着圆桌吃年夜饭的水彩画", "albumNewYearPrompt": "照片里的故事：一家人吃年夜饭", "albumTree": "老家门口的那棵树", "albumTreeAlt": "老房子门前大槐树的水彩画", "albumTreePrompt": "照片里的故事：老房子门前的大树", "albumWedding": "那一天，我们结婚了", "albumWeddingAlt": "一对年轻新人结婚那天的水彩画", "albumWeddingPrompt": "照片里的故事：结婚那一天", "anytimeAria": "写诗和自由写", "anytimeTitle": "不用等问题，随时写", "anytimeHint": "心里有想法的时候，就点开来写。", "writePoem": "写诗", "poemCountNote": "有灵感的时候随时写一首，您已经写了 {n} 首，在「我的诗」里。", "poemNote": "有灵感的时候随时写一首。", "freeWrite": "自由写", "freeNote": "不用回答问题，想写什么就写什么，自己起个题目。", "libraryAria": "问题库", "libraryHint": "不用等每周的问题，喜欢哪个就点哪个，慢慢讲。写过的会标上「已写过」。", "libraryGroupLife": "人生的故事", "libraryGroupPillars": "健康的六个方面", "libraryCount": "一共 52 个问题，一周讲一个，正好一年。", "answeredTag": "已写过", "storiesTitle": "我的故事", "storiesLoading": "正在打开您的故事……", "storiesError": "故事没有打开，请再试一次。", "retry": "再试一次", "storiesEmpty": "还没有故事。", "storiesEmptyHint": "回到首页，回答本周的问题，讲第一个故事吧。", "goFirstStory": "去讲第一个故事", "chapterStories": "{n} 个故事", "chapterPieces": "{n} 篇", "chapterFree": "自由写", "chapterOther": "其他", "groupAria": "{chapter}的故事", "poemsTitle": "我的诗", "poemsSub": "有灵感的时候写下来的诗，都收在这里。", "poemsLoading": "正在打开您的诗……", "poemsError": "诗没有打开，请再试一次。", "writeNewPoem": "写一首新诗", "poemsEmpty": "还没有诗。", "poemsEmptyHint": "心里想到一首，就点上面的按钮写下来吧。", "bookTitle": "成书预览", "bookSub": "您讲的故事会一页一页收进这本书里。", "bookFromStories": "看看我的诗和我的书", "bookNameLabel": "书名上的名字", "bookNamePlaceholder": "例如：王奶奶", "save": "保存", "nameSaved": "已经保存好了。", "nameHint": "先写一个示例名字也可以，之后随时能改。", "bookCoverDefault": "我的人生故事", "bookCoverNamed": "{name}的人生故事", "bookCoverSeries": "人生故事 · 回忆录", "bookCoverEmpty": "等您写下第一篇", "bookCoverCount": "共 {n} 篇 · {c} 个章节", "bookLoading": "正在把故事收进书里……", "bookEmpty": "书里还没有内容。", "goWriteFirst": "去写第一篇", "bookPage": "第 {n} 页", "bookEnd": "—— 全书完 ——", "storyPhotoAlt": "这篇配的照片", "pagePhotoAlt": "这一页配的照片", "voiceNoBodyStory": "这一篇是用录音讲的，点下面就能听。", "voiceNoBodyPoem": "这首诗是用录音念的，点下面就能听。", "pageVoiceNoBodyStory": "这一页是用录音讲的，点下面就能听。", "pageVoiceNoBodyPoem": "这一页的诗是用录音念的，点下面就能听。", "listenStory": "听这个故事的录音", "listenPage": "听这一页的录音", "methodVoice": "录音讲的", "methodText": "打字写的", "sampleTag": "示例", "kindPoem": "诗", "kindFree": "自由写", "chapterPoems": "诗歌", "removePhoto": "删除照片", "deleteStory": "删除故事", "deletePoem": "删除这首诗", "deletePiece": "删除这一篇", "confirmDelete": "确定删除", "cancelDelete": "不删了", "edit": "修改", "deletedNote": "删掉了，点「撤销」可以找回来。", "undo": "撤销", "dateFormat": "{y}年{m}月{d}日", "sharePrivate": "只有我", "sharePrivateDesc": "别人都看不到。最安全，以后可以改。", "shareMembers": "网站的会员", "shareMembersDesc": "登录了这个网站的人都能看。", "shareChosen": "我选的人", "shareChosenDesc": "只有你点名的家人朋友能看。", "sharePublic": "所有人", "sharePublicDesc": "任何人都能看，不用登录。", "shareChosenNamesLabel": "写下他们的名字（用逗号分开）：", "shareChosenNamesPlaceholder": "例如：女儿小芳，儿子小明", "sharePublicWarning": "所有人都能看到这一篇。请不要写家庭住址、电话、身份证号这些信息。", "shareBadgeChosen": "我选的人：{names}", "editTitleLabel": "题目：", "editBodyLabel": "内容：", "editBodyVoiceHint": "这一篇有录音，录音会原样留着；这里的字可以改。", "editShareLabel": "给谁看：", "editSave": "保存修改", "editCancel": "不改了", "editNeedBody": "内容不能为空，请写一点再保存。", "editNeedTitle": "请先写个题目，再保存。", "editFailed": "没有保存成功，请再试一次。", "back": "返回", "poemHeading": "写一首诗", "freeHeading": "自由写，想写什么都可以", "poemIntro": "有灵感的时候就写，不用等。先给诗起个题目，再慢慢写。", "freeIntro": "不用回答问题，今天想到的、心里惦记的，都可以写下来。", "albumIntro": "看着这张照片，想起什么就讲什么、写什么，不用写得工整。", "titlePoemLabel": "先给这首诗起个题目：", "titleFreeLabel": "先给这篇起个题目：", "titlePoemPlaceholder": "例如：春天的河边", "titleFreePlaceholder": "例如：今天的好天气", "modeGroupLabel": "选择回答方式", "listenFirst": "录好了，先听一听：", "listenMine": "试听我的录音", "redo": "不满意，重新录", "recordingNow": "正在录音", "recordingHint": "讲完了，点红色按钮停下来", "tapToRecord": "点红色圆圈，开始说话", "tapToRecordHint": "慢慢讲，不着急，讲错了也没关系", "startRecordLabel": "开始录音", "stopRecordLabel": "停下来", "noMicDevice": "这台设备不能录音，没关系——可以用下面的方框打字写下来。", "noSound": "没有录到声音，请再试一次，或者用打字写下来。", "recSaveFail": "录音没有保存好，请再试一次，或者用打字写下来。", "micDenied": "打不开麦克风，没关系——可以用下面的方框打字写下来。", "textLabelVoice": "录音会原样保存好。想再补几个字，也可以写在这里（可有可无）：", "textLabelTextStory": "在这里写下您的故事：", "textLabelTextPoem": "在这里写下您的诗：", "textLabelTextFree": "在这里写下您的文章：", "textPlaceholderVoice": "录音会保存好，这里写不写都可以……", "textPlaceholderPoem": "一行一行，慢慢写……", "textPlaceholderPlain": "想到什么就写什么，不用写得工整……", "keyboardMicTip": "不想打字？点一下手机键盘上的话筒，直接说话，手机会帮你变成字。", "photoLabel": "配一张照片（可有可无）：", "addPhoto": "添加照片", "deleteThisPhoto": "删除这张照片", "photoAltPicked": "给这个故事选的照片", "photoFormatError": "照片只可以用 JPG 或 PNG 格式，请换一张。", "photoReadError": "这张照片读不出来，请换一张试试。", "shareTitle": "这一篇给谁看？", "shareHint": "点一张卡片选好，之后在「我的故事」里还能改。", "saveStory": "保存这个故事", "savePoem": "保存这首诗", "savePiece": "保存这篇", "saving": "正在保存……", "saveFailed": "保存没有成功，请再试一次。", "errRecording": "正在录音，请先点红色按钮停下来，再保存。", "errNeedTitlePoem": "请先给这首诗写个题目，再点保存。", "errNeedTitleFree": "请先给这篇写个题目，再点保存。", "errNeedTextStory": "请先写下您的故事，再点保存。", "errNeedTextPoem": "请先写下您的诗，再点保存。", "errNeedTextFree": "请先写下您的文章，再点保存。", "errNeedVoiceStory": "请先录一段话，或者写下您的故事，再点保存。", "errNeedVoicePoem": "请先录一段话，或者写下您的诗，再点保存。", "errNeedVoiceFree": "请先录一段话，或者写下您的文章，再点保存。", "errNeedNames": "请写下要给谁看的名字，再点保存。", "stepPhotoTitle": "第一步：加一张照片", "photoStepHint": "点下面这个大按钮，从手机相册里选一张照片。照片会放在这一篇的最上面，家人一打开就能先看到照片。", "photoPickHint": "从手机相册里选一张", "changePhoto": "换一张照片", "photoOnTopNote": "这张照片会放在这一篇的最上面。", "stepWriteTitle": "第二步：写下来或说出来", "stepShareTitle": "第三步：选择给谁看", "charCount": "已经写了 {n} 字", "noLimitNote": "想写多少就写多少，没有字数限制，慢慢写。", "editPhotoLabel": "照片：", "editAddPhotoHint": "这一篇还没有照片，现在也可以加上。点下面的大按钮，从手机相册里选一张。", "moveUp": "往前移", "moveDown": "往后移", "bookReorderHint": "想调整故事在书里的先后？点每一页下面的「往前移」「往后移」，一次移动一页。只能在同一个章节里面移动。", "storiesReorderHint": "故事印成书时的先后顺序，可以在「成书预览」里用「往前移」「往后移」慢慢调整。", "firstInChapter": "已经是这一章的第一页了", "lastInChapter": "已经是这一章的最后一页了", "printTitle": "把这本书印出来", "printIntro": "印出来以后也能回来改，改好再印一份新的就行。短的故事印一页，长的故事自己接下去，不会把字切掉，照片也跟着每一篇一起印。", "printNow": "打印这本书", "printNowHint": "点这个按钮，就会出来打印的样子。家里有打印机就能直接印；没有打印机，看下面别的办法。", "printWaysTitle": "印书的几种办法", "printWayHome": "在家里打印", "printWayHomeD": "点上面的「打印这本书」，用家里的打印机打出来，一页一页订好，就是一本自己的书。", "printWayShop": "去打印店打印装订", "printWayShopD": "把这本书打印出来，或者存成文件带去附近的打印店，他们能打印出来、装订成一本书，价钱不贵。", "printWayOnline": "在网上印成书", "printWayOnlineD": "中国也有网上打印、装订成书的服务。等我们找到合适的网站，会把名字加在这里，您点一下就能去。", "signInTitle": "登录（下一步）", "signInBody": "以后登录用手机号：先选国家，再填手机号，手机会收到一个验证码，填上就能进来，不用记密码。短信服务要和 Helen 一起开通，开通之前这个按钮还不能用。现在写的东西，先保存在这台设备上。", "signInBtn": "手机号登录（准备中）", "signInNote": "点这个按钮现在还不会登录——它是留给下一步的位置。登录做好以后，故事会存到你的账号里，换手机也能看到。"}, "en": {"appName": "Life Stories · A Memoir", "genericError": "Something went wrong. Please try again.", "navHome": "Home", "navWrite": "Write", "navStories": "My Stories", "navLibrary": "Questions", "mainNavLabel": "Main pages", "language": "Language", "bilingual": "Two languages", "bilingualOn": "On", "bilingualOff": "Off", "secondLangHint": "Small text in:", "introAria": "What this site is for", "coverAlt": "An open photo album with two old photos in it", "heroT": "Leave your stories for your family", "heroP": "One question a week. Take your time and write as much as you like. You decide who sees each story.", "weekQ": "This week's question", "startW": "Start writing", "howT": "Just three steps", "sh1": "1 Pick a question", "sh1d": "Use this week's question, or choose one you'd like to answer.", "sh2": "2 Write it or say it", "sh2d": "Type, or tap the microphone on your phone keyboard and speak. Add old photos if you like.", "sh3": "3 Choose who can see it", "sh3d": "Only you, members, chosen people, or everyone. You can change it any time.", "pickOther": "Choose another question", "later": "Not now", "bookNote": "Later, these stories can be printed together as a book.", "answerBtn": "Answer", "writeStoryT": "Write a story", "intro": "This is your place to tell stories and write poems. A whole life does not have to be told at once — remember a little, tell a little, take your time. Your stories and poems are kept safe here, your family can read them, and one day they can become a book for your children and grandchildren.", "step1": "Pick a question, or open the photo album", "step2": "Speak and record, or type — whichever is easier", "step3": "Choose who can see it, save it, and your family can read it", "weeklyAria": "This week's question", "weeklyLabel": "This week's question", "voiceBtn": "Speak & record", "typeBtn": "Type it", "wroteCount": "You have written {n} pieces. Find them under “My Stories” below.", "albumAria": "Open the album, and the stories come", "albumTitle": "Open the album, and the stories come", "albumHint": "An old photo is often where a story begins. Later these will be your own family photos.", "albumSample": "Example drawing", "albumNewYear": "The family's New Year dinner", "albumNewYearAlt": "Watercolor of a family around a round table at New Year dinner", "albumNewYearPrompt": "A story from the photo: the family New Year dinner", "albumTree": "The tree outside our old home", "albumTreeAlt": "Watercolor of the big locust tree in front of the old home", "albumTreePrompt": "A story from the photo: the big tree by the old home", "albumWedding": "The day we got married", "albumWeddingAlt": "Watercolor of a young couple on their wedding day", "albumWeddingPrompt": "A story from the photo: the wedding day", "anytimeAria": "Write a poem or write freely", "anytimeTitle": "No need to wait — write any time", "anytimeHint": "Whenever something comes to mind, tap and write.", "writePoem": "Write a poem", "poemCountNote": "Write one whenever inspiration comes. You have written {n} — find them under “My Poems”.", "poemNote": "Write one whenever inspiration comes.", "freeWrite": "Write freely", "freeNote": "No question to answer — write anything you like, and give it your own title.", "libraryAria": "Question library", "libraryHint": "No need to wait for the weekly question. Tap any question you like. Ones you have written are marked “Written”.", "libraryGroupLife": "Life chapters", "libraryGroupPillars": "Six pillars of health", "libraryCount": "52 questions in all — one a week makes a whole year.", "answeredTag": "Written", "storiesTitle": "My Stories", "storiesLoading": "Opening your stories…", "storiesError": "Your stories did not open. Please try again.", "retry": "Try again", "storiesEmpty": "No stories yet.", "storiesEmptyHint": "Go back home, answer this week's question, and tell your first story.", "goFirstStory": "Tell my first story", "chapterStories": "{n} stories", "chapterPieces": "{n} pieces", "chapterFree": "Free writing", "chapterOther": "Other", "groupAria": "Stories: {chapter}", "poemsTitle": "My Poems", "poemsSub": "Poems you wrote whenever inspiration came are all kept here.", "poemsLoading": "Opening your poems…", "poemsError": "Your poems did not open. Please try again.", "writeNewPoem": "Write a new poem", "poemsEmpty": "No poems yet.", "poemsEmptyHint": "When a poem comes to mind, tap the button above and write it down.", "bookTitle": "Book preview", "bookSub": "Your stories will be gathered into this book, page by page.", "bookFromStories": "See my poems and my book", "bookNameLabel": "Name on the book cover", "bookNamePlaceholder": "For example: Grandma Wang", "save": "Save", "nameSaved": "Saved.", "nameHint": "An example name is fine for now — you can change it any time.", "bookCoverDefault": "My Life Story", "bookCoverNamed": "The Life Story of {name}", "bookCoverSeries": "Life Stories · A Memoir", "bookCoverEmpty": "Waiting for your first piece", "bookCoverCount": "{n} pieces · {c} chapters", "bookLoading": "Gathering your stories into the book…", "bookEmpty": "There is nothing in the book yet.", "goWriteFirst": "Write the first piece", "bookPage": "Page {n}", "bookEnd": "— The End —", "storyPhotoAlt": "Photo with this piece", "pagePhotoAlt": "Photo on this page", "voiceNoBodyStory": "This one was told by voice — tap below to listen.", "voiceNoBodyPoem": "This poem was read aloud — tap below to listen.", "pageVoiceNoBodyStory": "This page was told by voice — tap below to listen.", "pageVoiceNoBodyPoem": "The poem on this page was read aloud — tap below to listen.", "listenStory": "Listen to this story's recording", "listenPage": "Listen to this page's recording", "methodVoice": "Told by voice", "methodText": "Typed", "sampleTag": "Example", "kindPoem": "Poem", "kindFree": "Free writing", "chapterPoems": "Poems", "removePhoto": "Remove photo", "deleteStory": "Delete story", "deletePoem": "Delete this poem", "deletePiece": "Delete this piece", "confirmDelete": "Yes, delete", "cancelDelete": "Keep it", "edit": "Edit", "deletedNote": "Deleted. Tap “Undo” to bring it back.", "undo": "Undo", "dateFormat": "{m}/{d}/{y}", "sharePrivate": "Only me", "sharePrivateDesc": "No one else can see it. Safest; you can change it later.", "shareMembers": "Site members", "shareMembersDesc": "Anyone signed in to this site can read it.", "shareChosen": "People I choose", "shareChosenDesc": "Only the family and friends you name.", "sharePublic": "Everyone", "sharePublicDesc": "Anyone can read it, no login needed.", "shareChosenNamesLabel": "Write their names (separated by commas):", "shareChosenNamesPlaceholder": "For example: my daughter Xiaofang, my son Xiaoming", "sharePublicWarning": "Everyone will be able to see this piece. Please do not write home addresses, phone numbers or ID numbers.", "shareBadgeChosen": "Chosen people: {names}", "editTitleLabel": "Title:", "editBodyLabel": "Words:", "editBodyVoiceHint": "This piece has a recording — the recording stays as it is; you can change the words here.", "editShareLabel": "Who can see it:", "editSave": "Save changes", "editCancel": "Cancel", "editNeedBody": "The words cannot be empty — write a little, then save.", "editNeedTitle": "Please write a title first, then save.", "editFailed": "Saving did not work. Please try again.", "back": "Back", "poemHeading": "Write a poem", "freeHeading": "Write freely — anything you like", "poemIntro": "Write whenever inspiration comes — no need to wait. Give the poem a title first, then write slowly.", "freeIntro": "No question to answer. Whatever you thought of today, or keep thinking about, can go here.", "albumIntro": "Look at this photo and tell or write whatever it brings back. It does not have to be neat.", "titlePoemLabel": "First, give this poem a title:", "titleFreeLabel": "First, give this piece a title:", "titlePoemPlaceholder": "For example: The river in spring", "titleFreePlaceholder": "For example: Today's lovely weather", "modeGroupLabel": "Choose how to answer", "listenFirst": "Recorded. Listen first:", "listenMine": "Listen to my recording", "redo": "Not happy — record again", "recordingNow": "Recording", "recordingHint": "When you finish, tap the red button to stop", "tapToRecord": "Tap the red circle and start speaking", "tapToRecordHint": "Speak slowly, take your time — mistakes are fine", "startRecordLabel": "Start recording", "stopRecordLabel": "Stop", "noMicDevice": "This device cannot record. No problem — you can type in the box below.", "noSound": "No sound was recorded. Please try again, or type it instead.", "recSaveFail": "The recording was not saved. Please try again, or type it instead.", "micDenied": "The microphone would not open. No problem — you can type in the box below.", "textLabelVoice": "Your recording will be kept just as it is. If you want to add a few words, write them here (optional):", "textLabelTextStory": "Write your story here:", "textLabelTextPoem": "Write your poem here:", "textLabelTextFree": "Write your piece here:", "textPlaceholderVoice": "The recording will be saved — writing here is up to you…", "textPlaceholderPoem": "Line by line, slowly…", "textPlaceholderPlain": "Write whatever comes to mind — it does not have to be neat…", "keyboardMicTip": "Don't want to type? Tap the microphone on your phone keyboard and just talk — your phone turns it into words.", "photoLabel": "Add a photo (optional):", "addPhoto": "Add a photo", "deleteThisPhoto": "Remove this photo", "photoAltPicked": "The photo chosen for this story", "photoFormatError": "Photos can only be JPG or PNG. Please choose another one.", "photoReadError": "This photo could not be read. Please try another one.", "shareTitle": "Who can see this piece?", "shareHint": "Tap a card to choose. You can change it later under “My Stories”.", "saveStory": "Save this story", "savePoem": "Save this poem", "savePiece": "Save this piece", "saving": "Saving…", "saveFailed": "Saving did not work. Please try again.", "errRecording": "You are still recording. Tap the red button to stop first, then save.", "errNeedTitlePoem": "Please give this poem a title first, then save.", "errNeedTitleFree": "Please give this piece a title first, then save.", "errNeedTextStory": "Please write your story first, then save.", "errNeedTextPoem": "Please write your poem first, then save.", "errNeedTextFree": "Please write your piece first, then save.", "errNeedVoiceStory": "Please record something, or write your story, then save.", "errNeedVoicePoem": "Please record something, or write your poem, then save.", "errNeedVoiceFree": "Please record something, or write your piece, then save.", "errNeedNames": "Please write the names of the people who may see it, then save.", "stepPhotoTitle": "Step 1: Add a photo", "photoStepHint": "Tap the big button below and pick a photo from your phone's album. The photo will sit at the top of this piece, so your family sees it first.", "photoPickHint": "Pick one from your phone's album", "changePhoto": "Use a different photo", "photoOnTopNote": "This photo will appear at the top of this piece.", "stepWriteTitle": "Step 2: Write it or say it", "stepShareTitle": "Step 3: Choose who can see it", "charCount": "{n} characters written", "noLimitNote": "Write as much as you like — there is no word limit. Take your time.", "editPhotoLabel": "Photo:", "editAddPhotoHint": "This piece has no photo yet — you can add one now. Tap the big button below and pick one from your phone's album.", "moveUp": "Move earlier", "moveDown": "Move later", "bookReorderHint": "Want to change the order of stories in the book? Use “Move earlier” and “Move later” under each page — one page at a time, within the same chapter.", "storiesReorderHint": "The order for the printed book can be adjusted in “Book preview” with “Move earlier” and “Move later”.", "firstInChapter": "Already the first page of this chapter", "lastInChapter": "Already the last page of this chapter", "printTitle": "Print this book", "printIntro": "You can keep changing the book after printing — just come back, make your changes, and print a fresh copy. A short story prints on one page; a long one flows onto the next pages, so no words are cut off, and each photo prints with its story.", "printNow": "Print this book", "printNowHint": "Tap this button to see the print view. If you have a printer at home, you can print it right away; if not, see the other ways below.", "printWaysTitle": "Ways to get your book printed", "printWayHome": "Print at home", "printWayHomeD": "Tap “Print this book” above and print the pages on your home printer. Put the pages together and it is your own book.", "printWayShop": "Print and bind at a copy shop", "printWayShopD": "Print the pages, or save the book as a file, and take it to a copy shop near you — they can print it and bind it into a simple book for a small price.", "printWayOnline": "Order a printed book online (US)", "printWayOnlineD": "In the US, services such as Lulu, Amazon KDP and IngramSpark print and bind a real paperback and post it to you. Printing in black and white keeps it affordable — a book of a few hundred pages costs only a few dollars a copy.", "signInTitle": "Sign in (next step)", "signInBody": "Later, sign-in will use your phone number: pick your country, enter your number, and we text you a code — no password to remember. The text-message service still has to be switched on together with Helen, so this button does not work yet. For now, everything you write is saved on this device.", "signInBtn": "Sign in with phone (coming soon)", "signInNote": "Tapping this button does not sign you in yet — it is a placeholder for the next step. Once sign-in works, your stories will be saved to your account, so you can read them on a new phone too."}, "hi": {"appName": "जीवन की कहानियाँ · संस्मरण", "genericError": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।", "navHome": "होम", "navWrite": "लिखें", "navStories": "मेरी कहानियाँ", "navLibrary": "प्रश्न", "mainNavLabel": "मुख्य पृष्ठ", "language": "भाषा", "bilingual": "दो भाषाएँ", "bilingualOn": "चालू", "bilingualOff": "बंद", "secondLangHint": "छोटे अक्षरों में:", "introAria": "यह वेबसाइट किस लिए है", "coverAlt": "एक खुला फोटो एलबम, जिसमें दो पुरानी तस्वीरें हैं", "heroT": "अपनी कहानियाँ अपने परिवार के लिए छोड़ें", "heroP": "हर हफ़्ते एक सवाल। आराम से लिखें, जितना मन करे। हर कहानी कौन देखे, यह आप तय करें।", "weekQ": "इस हफ़्ते का सवाल", "startW": "लिखना शुरू करें", "howT": "बस तीन कदम", "sh1": "1 एक सवाल चुनें", "sh1d": "इस हफ़्ते का सवाल लें, या अपनी पसंद का कोई सवाल चुनें।", "sh2": "2 लिखें या बोलें", "sh2d": "टाइप करें, या फ़ोन के कीबोर्ड पर माइक दबाकर बोलें। पुरानी तस्वीरें भी जोड़ सकते हैं।", "sh3": "3 चुनें कि कौन देख सकता है", "sh3d": "सिर्फ़ आप, सदस्य, चुने हुए लोग, या सभी। कभी भी बदल सकते हैं।", "pickOther": "दूसरा सवाल चुनें", "later": "अभी नहीं", "bookNote": "बाद में ये कहानियाँ एक किताब के रूप में छप सकती हैं।", "answerBtn": "जवाब लिखें", "writeStoryT": "एक कहानी लिखें", "intro": "यह आपकी कहानियाँ सुनाने और कविताएँ लिखने की जगह है। पूरा जीवन एक बार में नहीं सुनाना पड़ता — थोड़ा याद करें, थोड़ा सुनाएँ, आराम से। आपकी कहानियाँ और कविताएँ यहाँ सुरक्षित रहेंगी, परिवार उन्हें पढ़ सकेगा, और एक दिन वे आपके बच्चों और पोते-पोतियों के लिए एक किताब बन जाएँगी।", "step1": "एक प्रश्न चुनें, या फोटो एलबम खोलें", "step2": "बोलकर रिकॉर्ड करें, या लिखें — जो आसान लगे", "step3": "चुनें कि कौन देख सकता है, सहेजें, और परिवार पढ़ सकेगा", "weeklyAria": "इस सप्ताह का प्रश्न", "weeklyLabel": "इस सप्ताह का प्रश्न", "voiceBtn": "बोलकर रिकॉर्ड करें", "typeBtn": "लिखकर बताएँ", "wroteCount": "आपने {n} रचनाएँ लिखी हैं। वे नीचे “मेरी कहानियाँ” में मिलेंगी।", "albumAria": "एलबम खोलें, कहानियाँ याद आएँगी", "albumTitle": "एलबम खोलें, कहानियाँ याद आएँगी", "albumHint": "एक पुरानी तस्वीर से अक्सर कहानी शुरू होती है। बाद में यहाँ आपके परिवार की अपनी तस्वीरें होंगी।", "albumSample": "उदाहरण चित्र", "albumNewYear": "परिवार का त्योहार का खाना", "albumNewYearAlt": "गोल मेज़ के चारों ओर नए साल का खाना खाते परिवार की जलरंग तस्वीर", "albumNewYearPrompt": "फोटो की कहानी: परिवार का नए साल का खाना", "albumTree": "पुराने घर के बाहर वाला पेड़", "albumTreeAlt": "पुराने घर के सामने बड़े पेड़ की जलरंग तस्वीर", "albumTreePrompt": "फोटो की कहानी: पुराने घर के सामने का बड़ा पेड़", "albumWedding": "जिस दिन हमारी शादी हुई", "albumWeddingAlt": "शादी के दिन युवा जोड़े की जलरंग तस्वीर", "albumWeddingPrompt": "फोटो की कहानी: शादी का दिन", "anytimeAria": "कविता लिखें या मन की बात लिखें", "anytimeTitle": "इंतज़ार की ज़रूरत नहीं — कभी भी लिखें", "anytimeHint": "जब मन में कुछ आए, दबाकर लिख दें।", "writePoem": "कविता लिखें", "poemCountNote": "जब प्रेरणा आए, एक कविता लिख दें। आपने {n} लिखी हैं — वे “मेरी कविताएँ” में हैं।", "poemNote": "जब प्रेरणा आए, एक कविता लिख दें।", "freeWrite": "मन की बात लिखें", "freeNote": "किसी प्रश्न का उत्तर नहीं देना — जो चाहें लिखें, अपना शीर्षक खुद दें।", "libraryAria": "प्रश्नों की सूची", "libraryHint": "साप्ताहिक प्रश्न का इंतज़ार नहीं करना। जो प्रश्न पसंद आए, दबा दें। लिखे हुए प्रश्नों पर “लिखा हुआ” लिखा मिलेगा।", "libraryGroupLife": "जीवन के अध्याय", "libraryGroupPillars": "सेहत के छह स्तंभ", "libraryCount": "कुल 52 सवाल — हर हफ़्ते एक, पूरा एक साल।", "answeredTag": "लिखा हुआ", "storiesTitle": "मेरी कहानियाँ", "storiesLoading": "आपकी कहानियाँ खुल रही हैं…", "storiesError": "कहानियाँ नहीं खुलीं। कृपया फिर से कोशिश करें।", "retry": "फिर कोशिश करें", "storiesEmpty": "अभी कोई कहानी नहीं है।", "storiesEmptyHint": "होम पर जाएँ, इस सप्ताह के प्रश्न का उत्तर दें और पहली कहानी सुनाएँ।", "goFirstStory": "पहली कहानी सुनाएँ", "chapterStories": "{n} कहानियाँ", "chapterPieces": "{n} रचनाएँ", "chapterFree": "मन की बात", "chapterOther": "अन्य", "groupAria": "कहानियाँ: {chapter}", "poemsTitle": "मेरी कविताएँ", "poemsSub": "प्रेरणा आने पर लिखी कविताएँ सब यहाँ रखी हैं।", "poemsLoading": "आपकी कविताएँ खुल रही हैं…", "poemsError": "कविताएँ नहीं खुलीं। कृपया फिर से कोशिश करें।", "writeNewPoem": "नई कविता लिखें", "poemsEmpty": "अभी कोई कविता नहीं है।", "poemsEmptyHint": "मन में कविता आए तो ऊपर का बटन दबाकर लिख दें।", "bookTitle": "किताब की झलक", "bookSub": "आपकी कहानियाँ पन्ना-दर-पन्ना इस किताब में जुड़ती जाएँगी।", "bookFromStories": "मेरी कविताएँ और किताब देखें", "bookNameLabel": "किताब के कवर पर नाम", "bookNamePlaceholder": "उदाहरण: दादी वांग", "save": "सहेजें", "nameSaved": "सहेज लिया गया।", "nameHint": "अभी उदाहरण नाम भी ठीक है — बाद में कभी भी बदल सकते हैं।", "bookCoverDefault": "मेरी जीवन कहानी", "bookCoverNamed": "{name} की जीवन कहानी", "bookCoverSeries": "जीवन की कहानियाँ · संस्मरण", "bookCoverEmpty": "आपकी पहली रचना की प्रतीक्षा है", "bookCoverCount": "{n} रचनाएँ · {c} अध्याय", "bookLoading": "कहानियाँ किताब में जुड़ रही हैं…", "bookEmpty": "किताब में अभी कुछ नहीं है।", "goWriteFirst": "पहली रचना लिखें", "bookPage": "पृष्ठ {n}", "bookEnd": "— समाप्त —", "storyPhotoAlt": "इस रचना की फोटो", "pagePhotoAlt": "इस पृष्ठ की फोटो", "voiceNoBodyStory": "यह आवाज़ से सुनाई गई है — नीचे दबाकर सुनें।", "voiceNoBodyPoem": "यह कविता आवाज़ से सुनाई गई है — नीचे दबाकर सुनें।", "pageVoiceNoBodyStory": "यह पृष्ठ आवाज़ से सुनाया गया है — नीचे दबाकर सुनें।", "pageVoiceNoBodyPoem": "इस पृष्ठ की कविता आवाज़ से सुनाई गई है — नीचे दबाकर सुनें।", "listenStory": "इस कहानी की रिकॉर्डिंग सुनें", "listenPage": "इस पृष्ठ की रिकॉर्डिंग सुनें", "methodVoice": "आवाज़ से सुनाई", "methodText": "लिखकर बताई", "sampleTag": "उदाहरण", "kindPoem": "कविता", "kindFree": "मन की बात", "chapterPoems": "कविताएँ", "removePhoto": "फोटो हटाएँ", "deleteStory": "कहानी हटाएँ", "deletePoem": "यह कविता हटाएँ", "deletePiece": "यह रचना हटाएँ", "confirmDelete": "हाँ, हटाएँ", "cancelDelete": "रहने दें", "edit": "बदलें", "deletedNote": "हटा दिया गया। वापस लाने के लिए “वापस लाएँ” दबाएँ।", "undo": "वापस लाएँ", "dateFormat": "{d}/{m}/{y}", "sharePrivate": "सिर्फ़ मैं", "sharePrivateDesc": "कोई और नहीं देख सकता। सबसे सुरक्षित; बाद में बदल सकते हैं।", "shareMembers": "साइट के सदस्य", "shareMembersDesc": "इस साइट पर लॉगिन करने वाला कोई भी पढ़ सकता है।", "shareChosen": "मेरे चुने हुए लोग", "shareChosenDesc": "सिर्फ़ वे परिवार और दोस्त जिन्हें आप चुनें।", "sharePublic": "सभी लोग", "sharePublicDesc": "कोई भी पढ़ सकता है, लॉगिन की ज़रूरत नहीं।", "shareChosenNamesLabel": "उनके नाम लिखें (अल्पविराम से अलग करें):", "shareChosenNamesPlaceholder": "उदाहरण: बेटी शियाओफ़ांग, बेटा शियाओमिंग", "sharePublicWarning": "यह रचना सभी लोग देख सकेंगे। कृपया घर का पता, फ़ोन नंबर या पहचान पत्र नंबर न लिखें।", "shareBadgeChosen": "चुने हुए लोग: {names}", "editTitleLabel": "शीर्षक:", "editBodyLabel": "लिखा हुआ:", "editBodyVoiceHint": "इस रचना की रिकॉर्डिंग है — रिकॉर्डिंग वैसी ही रहेगी; यहाँ लिखे शब्द बदल सकते हैं।", "editShareLabel": "कौन देख सकता है:", "editSave": "बदलाव सहेजें", "editCancel": "रहने दें", "editNeedBody": "लिखा हुआ खाली नहीं हो सकता — कुछ लिखकर सहेजें।", "editNeedTitle": "पहले शीर्षक लिखें, फिर सहेजें।", "editFailed": "सहेजा नहीं गया। कृपया फिर से कोशिश करें।", "back": "वापस", "poemHeading": "एक कविता लिखें", "freeHeading": "मन की बात — जो चाहें लिखें", "poemIntro": "प्रेरणा आए तो लिखें — इंतज़ार की ज़रूरत नहीं। पहले कविता का शीर्षक दें, फिर आराम से लिखें।", "freeIntro": "किसी प्रश्न का उत्तर नहीं देना। आज जो सोचा, जो मन में है — सब यहाँ लिख सकते हैं।", "albumIntro": "इस फोटो को देखकर जो याद आए, बोलकर या लिखकर बता दें। साफ़-सुथरा होना ज़रूरी नहीं।", "titlePoemLabel": "पहले इस कविता का शीर्षक दें:", "titleFreeLabel": "पहले इस रचना का शीर्षक दें:", "titlePoemPlaceholder": "उदाहरण: वसंत में नदी किनारा", "titleFreePlaceholder": "उदाहरण: आज का सुहाना मौसम", "modeGroupLabel": "उत्तर देने का तरीका चुनें", "listenFirst": "रिकॉर्ड हो गया। पहले सुन लें:", "listenMine": "मेरी रिकॉर्डिंग सुनें", "redo": "पसंद नहीं — फिर से रिकॉर्ड करें", "recordingNow": "रिकॉर्ड हो रहा है", "recordingHint": "पूरी हो जाए तो लाल बटन दबाकर रोकें", "tapToRecord": "लाल गोला दबाएँ और बोलना शुरू करें", "tapToRecordHint": "धीरे बोलें, जल्दी नहीं — ग़लती हो भी जाए तो कोई बात नहीं", "startRecordLabel": "रिकॉर्डिंग शुरू करें", "stopRecordLabel": "रोकें", "noMicDevice": "यह डिवाइस रिकॉर्ड नहीं कर सकता। कोई बात नहीं — नीचे के बॉक्स में लिख सकते हैं।", "noSound": "कोई आवाज़ रिकॉर्ड नहीं हुई। फिर से कोशिश करें, या लिखकर बता दें।", "recSaveFail": "रिकॉर्डिंग सहेजी नहीं गई। फिर से कोशिश करें, या लिखकर बता दें।", "micDenied": "माइक नहीं खुला। कोई बात नहीं — नीचे के बॉक्स में लिख सकते हैं।", "textLabelVoice": "आपकी रिकॉर्डिंग वैसी ही सहेजी जाएगी। कुछ शब्द जोड़ना चाहें तो यहाँ लिख सकते हैं (ज़रूरी नहीं):", "textLabelTextStory": "अपनी कहानी यहाँ लिखें:", "textLabelTextPoem": "अपनी कविता यहाँ लिखें:", "textLabelTextFree": "अपनी बात यहाँ लिखें:", "textPlaceholderVoice": "रिकॉर्डिंग सहेज जाएगी — यहाँ लिखना आपकी मर्ज़ी है…", "textPlaceholderPoem": "एक-एक पंक्ति, आराम से…", "textPlaceholderPlain": "जो मन में आए लिख दें — साफ़-सुथरा होना ज़रूरी नहीं…", "keyboardMicTip": "टाइप नहीं करना? फ़ोन के कीबोर्ड पर माइक दबाएँ और बोलें — फ़ोन उसे शब्दों में बदल देगा।", "photoLabel": "एक फोटो लगाएँ (ज़रूरी नहीं):", "addPhoto": "फोटो जोड़ें", "deleteThisPhoto": "यह फोटो हटाएँ", "photoAltPicked": "इस कहानी के लिए चुनी फोटो", "photoFormatError": "फोटो सिर्फ़ JPG या PNG हो सकती है। कृपया दूसरी चुनें।", "photoReadError": "यह फोटो पढ़ी नहीं गई। कृपया दूसरी चुनकर देखें।", "shareTitle": "यह रचना कौन देख सकता है?", "shareHint": "एक कार्ड दबाकर चुनें। बाद में “मेरी कहानियाँ” में बदल भी सकते हैं।", "saveStory": "यह कहानी सहेजें", "savePoem": "यह कविता सहेजें", "savePiece": "यह रचना सहेजें", "saving": "सहेजा जा रहा है…", "saveFailed": "सहेजा नहीं गया। कृपया फिर से कोशिश करें।", "errRecording": "अभी रिकॉर्डिंग चल रही है। पहले लाल बटन दबाकर रोकें, फिर सहेजें।", "errNeedTitlePoem": "पहले इस कविता का शीर्षक दें, फिर सहेजें।", "errNeedTitleFree": "पहले इस रचना का शीर्षक दें, फिर सहेजें।", "errNeedTextStory": "पहले अपनी कहानी लिखें, फिर सहेजें।", "errNeedTextPoem": "पहले अपनी कविता लिखें, फिर सहेजें।", "errNeedTextFree": "पहले अपनी बात लिखें, फिर सहेजें।", "errNeedVoiceStory": "पहले कुछ रिकॉर्ड करें, या कहानी लिखें, फिर सहेजें।", "errNeedVoicePoem": "पहले कुछ रिकॉर्ड करें, या कविता लिखें, फिर सहेजें।", "errNeedVoiceFree": "पहले कुछ रिकॉर्ड करें, या अपनी बात लिखें, फिर सहेजें।", "errNeedNames": "पहले उन लोगों के नाम लिखें जो देख सकते हैं, फिर सहेजें।", "stepPhotoTitle": "पहला कदम: एक फोटो जोड़ें", "photoStepHint": "नीचे वाला बड़ा बटन दबाएँ और अपने फ़ोन के एलबम से एक फोटो चुनें। फोटो इस रचना के सबसे ऊपर रहेगी, ताकि परिवार सबसे पहले उसे देखे।", "photoPickHint": "अपने फ़ोन के एलबम से एक चुनें", "changePhoto": "दूसरी फोटो लगाएँ", "photoOnTopNote": "यह फोटो इस रचना के सबसे ऊपर दिखेगी।", "stepWriteTitle": "दूसरा कदम: लिखें या बोलें", "stepShareTitle": "तीसरा कदम: चुनें कि कौन देख सकता है", "charCount": "{n} अक्षर लिखे गए", "noLimitNote": "जितना चाहें लिखें — कोई शब्द-सीमा नहीं है। आराम से लिखें।", "editPhotoLabel": "फोटो:", "editAddPhotoHint": "इस रचना में अभी कोई फोटो नहीं है — अभी भी जोड़ सकते हैं। नीचे वाला बड़ा बटन दबाकर फ़ोन के एलबम से एक चुनें।", "moveUp": "आगे ले जाएँ", "moveDown": "पीछे ले जाएँ", "bookReorderHint": "किताब में कहानियों का क्रम बदलना है? हर पृष्ठ के नीचे “आगे ले जाएँ” और “पीछे ले जाएँ” दबाएँ — एक बार में एक पृष्ठ, उसी अध्याय के अंदर।", "storiesReorderHint": "छपी किताब का क्रम “किताब की झलक” में “आगे ले जाएँ” और “पीछे ले जाएँ” से बदला जा सकता है।", "firstInChapter": "यह इस अध्याय का पहला पृष्ठ है", "lastInChapter": "यह इस अध्याय का आख़िरी पृष्ठ है", "printTitle": "इस किताब को छपवाएँ", "printIntro": "छपवाने के बाद भी आप किताब बदल सकते हैं — वापस आकर बदलाव करें और नई प्रति छपवा लें। छोटी कहानी एक पृष्ठ पर छपती है; लंबी कहानी अगले पृष्ठों पर आगे बढ़ती है, इसलिए कोई शब्द नहीं कटता, और हर फोटो अपनी कहानी के साथ छपती है।", "printNow": "यह किताब छापें", "printNowHint": "यह बटन दबाने पर छपाई वाला रूप दिखेगा। घर पर प्रिंटर हो तो तुरंत छाप सकते हैं; न हो तो नीचे के बाकी तरीके देखें।", "printWaysTitle": "किताब छपवाने के तरीके", "printWayHome": "घर पर छापें", "printWayHomeD": "ऊपर “यह किताब छापें” दबाकर घर के प्रिंटर पर पृष्ठ छाप लें। पृष्ठों को साथ रखें — यही आपकी अपनी किताब है।", "printWayShop": "कॉपी की दुकान पर छपवाकर बँधवाएँ", "printWayShopD": "पृष्ठ छापकर, या किताब को फ़ाइल के रूप में सहेजकर, पास की कॉपी की दुकान पर ले जाएँ — वे थोड़े पैसों में छापकर साधारण किताब की तरह बाँध देंगे।", "printWayOnline": "ऑनलाइन किताब छपवाएँ", "printWayOnlineD": "Lulu और IngramSpark जैसी ऑनलाइन सेवाएँ असली किताब छापकर बाँध देती हैं और डाक से भेज देती हैं। काला-सफ़ेद छपाई से खर्च कम रहता है।", "signInTitle": "लॉगिन (अगला कदम)", "signInBody": "बाद में लॉगिन फ़ोन नंबर से होगा: देश चुनें, नंबर डालें, और हम एक कोड भेजेंगे — पासवर्ड याद नहीं रखना पड़ेगा। संदेश सेवा अभी Helen के साथ मिलकर चालू करनी है, इसलिए यह बटन अभी काम नहीं करता। फ़िलहाल आपकी लिखी चीज़ें इसी डिवाइस पर सहेजी जाती हैं।", "signInBtn": "फ़ोन से लॉगिन (जल्द आ रहा है)", "signInNote": "इस बटन को दबाने से अभी लॉगिन नहीं होगा — यह अगले कदम के लिए रखा गया है। लॉगिन चालू होने पर आपकी कहानियाँ आपके खाते में सहेजी जाएँगी, ताकि नए फ़ोन पर भी पढ़ सकें।"}}, "CHAPTER_I18N": {"童年": {"en": "Childhood", "hi": "बचपन"}, "求学": {"en": "School days", "hi": "पढ़ाई के दिन"}, "工作": {"en": "Work", "hi": "काम"}, "家庭": {"en": "Family", "hi": "परिवार"}, "旅行": {"en": "Travels", "hi": "यात्राएँ"}, "人生智慧": {"en": "Life wisdom", "hi": "जीवन की सीख"}, "吃得好": {"en": "Eating well", "hi": "अच्छा खाना"}, "动起来": {"en": "Moving & exercise", "hi": "चलना-फिरना और व्यायाम"}, "睡得好": {"en": "Sleeping well", "hi": "अच्छी नींद"}, "放宽心": {"en": "A calm mind", "hi": "मन की शांति"}, "多联系": {"en": "Staying connected", "hi": "रिश्ते और जुड़ाव"}, "远离伤害": {"en": "Staying away from harm", "hi": "हानिकारक चीज़ों से दूरी"}, "诗歌": {"en": "Poems", "hi": "कविताएँ"}, "自由写": {"en": "Free writing", "hi": "मन की बात"}, "其他": {"en": "Other", "hi": "अन्य"}}, "QUESTION_I18N": {"你小时候，有没有一件现在想起来还会笑的事？": {"en": "Is there something from your childhood that still makes you smile when you think of it?", "hi": "क्या बचपन की कोई बात है जिसे याद करके आज भी आपको हँसी आती है?"}, "你小时候住的地方是什么样的？": {"en": "What was the place you lived in as a child like?", "hi": "बचपन में आप जहाँ रहते थे, वह जगह कैसी थी?"}, "你小时候最喜欢玩什么游戏？和谁一起玩？": {"en": "What game did you love most as a child? Who did you play it with?", "hi": "बचपन में आपको कौन-सा खेल सबसे पसंद था? आप किसके साथ खेलते थे?"}, "你记忆里小时候最香的一顿饭是什么？": {"en": "What is the most delicious meal you remember from your childhood?", "hi": "बचपन का सबसे स्वादिष्ट खाना कौन-सा था जो आपको आज भी याद है?"}, "你小时候有没有一件宝贝，一直舍不得扔？": {"en": "Did you have a treasure as a child that you could never bear to throw away?", "hi": "क्या बचपन में आपकी कोई प्यारी चीज़ थी जिसे आप कभी फेंक नहीं पाए?"}, "你上学的地方是什么样的？还记得你的老师吗？": {"en": "What was your school like? Do you still remember your teachers?", "hi": "आपका स्कूल कैसा था? क्या आपको अपने शिक्षक आज भी याद हैं?"}, "你读书时最喜欢哪一门课？为什么？": {"en": "Which subject did you like most at school? Why?", "hi": "पढ़ाई के दिनों में आपका सबसे पसंदीदा विषय कौन-सा था? क्यों?"}, "上学时有没有一位同学，你现在还很想念？": {"en": "Is there a classmate from your school days whom you still miss?", "hi": "क्या स्कूल का कोई साथी है जिसे आप आज भी बहुत याद करते हैं?"}, "你第一次离开家去读书，是什么心情？": {"en": "How did you feel the first time you left home to study?", "hi": "जब आप पहली बार पढ़ाई के लिए घर से दूर गए, तो मन में कैसा लगा था?"}, "你的第一份工作是什么？是怎么开始的？": {"en": "What was your first job? How did it begin?", "hi": "आपकी पहली नौकरी कौन-सी थी? वह कैसे शुरू हुई?"}, "工作里有没有一个人，对你影响特别大？": {"en": "Was there someone at work who influenced you a great deal?", "hi": "क्या काम की जगह पर कोई ऐसा व्यक्ति था जिसका आप पर गहरा असर पड़ा?"}, "你最自豪的一件工作上的事是什么？": {"en": "What is the work achievement you are proudest of?", "hi": "काम की वह कौन-सी बात है जिस पर आपको सबसे ज़्यादा गर्व है?"}, "工作最忙、最累的时候，你是怎么撑过来的？": {"en": "During the busiest, most tiring times at work, how did you get through?", "hi": "काम के सबसे व्यस्त और थका देने वाले समय में आप कैसे टिके रहे?"}, "你和爱人是怎么认识的？": {"en": "How did you and your spouse meet?", "hi": "आप और आपके जीवनसाथी कैसे मिले थे?"}, "你的父母是什么样的人？你最像他们哪一点？": {"en": "What kind of people were your parents? In what way are you most like them?", "hi": "आपके माता-पिता कैसे लोग थे? आप किस बात में उनसे सबसे ज़्यादा मिलते हैं?"}, "孩子小时候，有没有一件事让你又好气又好笑？": {"en": "When your children were small, was there something that made you cross and laugh at the same time?", "hi": "जब बच्चे छोटे थे, क्या कोई बात ऐसी हुई जिस पर गुस्सा भी आया और हँसी भी?"}, "家里过年过节，有什么一直不变的习惯？": {"en": "What family custom at New Year and festivals has never changed?", "hi": "त्योहारों पर आपके परिवार की कौन-सी परंपरा कभी नहीं बदली?"}, "你最想留给子孙后代的一件东西或一句话是什么？": {"en": "What one thing, or one sentence, would you most like to leave to your children and grandchildren?", "hi": "आप अपने बच्चों और पोते-पोतियों के लिए कौन-सी एक चीज़ या एक बात छोड़ना चाहेंगे?"}, "你去过最远的地方是哪里？那次旅行还记得什么？": {"en": "What is the farthest place you have ever been? What do you remember from that trip?", "hi": "आप सबसे दूर कहाँ तक गए हैं? उस यात्रा की क्या बातें याद हैं?"}, "有没有一个地方，你一直想再去一次？": {"en": "Is there a place you have always wanted to visit once more?", "hi": "क्या कोई जगह है जहाँ आप हमेशा से एक बार फिर जाना चाहते हैं?"}, "年轻时出门远行，和现在有什么不一样？": {"en": "How was travelling far from home different when you were young, compared with now?", "hi": "जवानी में दूर की यात्रा और आज की यात्रा में क्या फ़र्क है?"}, "回头看，你觉得自己做得最对的一个决定是什么？": {"en": "Looking back, what do you think was the best decision you ever made?", "hi": "पीछे मुड़कर देखें तो आपके हिसाब से आपका सबसे सही फ़ैसला कौन-सा था?"}, "你从失败里学到的最重要的一课是什么？": {"en": "What is the most important lesson you learned from failure?", "hi": "असफलता से आपने सबसे बड़ी सीख क्या पाई?"}, "你觉得过日子，什么最重要？": {"en": "What do you think matters most in living a life?", "hi": "आपके हिसाब से ज़िंदगी जीने में सबसे ज़रूरी क्या है?"}, "如果能对年轻时候的自己说一句话，你会说什么？": {"en": "If you could say one sentence to your younger self, what would it be?", "hi": "अगर आप अपने युवा रूप से एक बात कह सकें, तो क्या कहेंगे?"}, "你小时候过年，最盼着的是什么？": {"en": "At New Year when you were a child, what did you look forward to most?", "hi": "बचपन में नए साल पर आप सबसे ज़्यादा किस चीज़ का इंतज़ार करते थे?"}, "你有没有一本书，到现在还记得很清楚？": {"en": "Is there a book you still remember very clearly to this day?", "hi": "क्या कोई किताब है जो आपको आज भी बहुत साफ़ याद है?"}, "退休那一天，你心里是什么滋味？": {"en": "On the day you retired, how did you feel inside?", "hi": "जिस दिन आप सेवानिवृत्त हुए, उस दिन मन में कैसा लगा था?"}, "你家里谁做饭最好吃？你跟他（她）学过什么菜？": {"en": "Who cooked the tastiest food in your family? What dish did you learn from them?", "hi": "आपके परिवार में सबसे अच्छा खाना कौन बनाता था? आपने उनसे कौन-सी डिश बनाना सीखा?"}, "你第一次坐火车（或出远门）是去哪里？": {"en": "Where did your first train ride — or first long trip away from home — take you?", "hi": "आपकी पहली रेल यात्रा — या घर से पहली लंबी यात्रा — कहाँ की थी?"}, "你这一生，最感谢的人是谁？": {"en": "Who is the person you are most grateful to in your life?", "hi": "आपके जीवन में वह कौन है जिसके आप सबसे ज़्यादा आभारी हैं?"}, "你年轻的时候，一天三顿都吃什么？和现在比，变了吗？": {"en": "When you were young, what did you eat for your three meals a day? Has it changed compared with now?", "hi": "जवानी में आप दिन में तीनों समय क्या खाते थे? आज के मुकाबले कुछ बदला है?"}, "有没有一道菜，是你觉得吃一辈子都不会腻的？": {"en": "Is there one dish you feel you could eat for a whole lifetime and never tire of?", "hi": "क्या कोई ऐसी डिश है जिसे आप ज़िंदगी भर खाएँ तो भी मन न भरे?"}, "你觉得吃饭这件事，家里有什么老规矩？": {"en": "When it comes to eating, what old rules did your family have?", "hi": "खाने को लेकर आपके परिवार में क्या पुराने नियम थे?"}, "这些年，你的口味变了吗？以前爱吃的，现在还爱吃吗？": {"en": "Have your tastes changed over the years? Do you still love the foods you loved before?", "hi": "इन सालों में क्या आपका स्वाद बदला है? जो पहले पसंद था, क्या आज भी पसंद है?"}, "你年轻的时候，喜欢什么运动？打球、游泳，还是跑步？": {"en": "When you were young, what sports did you enjoy? Ball games, swimming, or running?", "hi": "जवानी में आपको कौन-सा खेल पसंद था? गेंद के खेल, तैराकी, या दौड़?"}, "你这一生，坚持得最久的一项活动是什么？": {"en": "What is the activity you have kept up the longest in your life?", "hi": "आपके जीवन में वह कौन-सी गतिविधि है जिसे आपने सबसे लंबे समय तक जारी रखा?"}, "现在每天你是怎么活动的？散步、太极，还是做家务？": {"en": "How do you stay active each day now? Walking, tai chi, or housework?", "hi": "आजकल आप रोज़ कैसे सक्रिय रहते हैं? टहलना, ताई ची, या घर के काम?"}, "有没有一次运动或者爬山，让你到现在还记得？": {"en": "Is there a time you exercised or climbed a mountain that you still remember today?", "hi": "क्या कोई व्यायाम या पहाड़ की चढ़ाई है जो आपको आज भी याद है?"}, "你年轻的时候睡得好吗？有没有熬夜的故事？": {"en": "Did you sleep well when you were young? Do you have a story about staying up late?", "hi": "जवानी में आपकी नींद कैसी थी? क्या देर रात जागने की कोई कहानी है?"}, "你有没有一个睡前的小习惯，几十年都没变？": {"en": "Do you have a small bedtime habit that has not changed in decades?", "hi": "क्या सोने से पहले की कोई छोटी आदत है जो दशकों से नहीं बदली?"}, "睡不着的夜里，你都会想些什么？": {"en": "On nights when you cannot sleep, what do you find yourself thinking about?", "hi": "जिन रातों में नींद नहीं आती, उन रातों में आप क्या सोचते रहते हैं?"}, "你这一生压力最大的时候是怎么过来的？": {"en": "How did you get through the most stressful time of your life?", "hi": "अपने जीवन के सबसे तनाव भरे समय को आपने कैसे पार किया?"}, "心情不好的时候，你一般怎么让自己慢慢好起来？": {"en": "When you feel low, what do you usually do to slowly feel better?", "hi": "जब मन उदास होता है, तो आप आमतौर पर खुद को कैसे संभालते हैं?"}, "有没有一件事，一想起来你就觉得心里特别安稳？": {"en": "Is there something that makes your heart feel especially at peace whenever you think of it?", "hi": "क्या कोई बात है जिसे सोचते ही मन को बहुत शांति मिलती है?"}, "你年轻的时候，遇到难处会跟谁说？": {"en": "When you were young and ran into hard times, who did you talk to?", "hi": "जवानी में मुश्किल आने पर आप किससे बात करते थे?"}, "你这一生，最要好的朋友是谁？你们是怎么认识的？": {"en": "Who has been your closest friend in life? How did you meet?", "hi": "आपके जीवन का सबसे पक्का दोस्त कौन है? आप कैसे मिले थे?"}, "现在你和老朋友、老同事还常联系吗？都聊些什么？": {"en": "Do you still keep in touch with old friends and old colleagues? What do you talk about?", "hi": "क्या आज भी आप पुराने दोस्तों और साथियों से संपर्क में हैं? क्या बातें होती हैं?"}, "家里人聚在一起的时候，你最喜欢的是哪个时刻？": {"en": "When the family gathers together, which moment do you love most?", "hi": "जब परिवार इकट्ठा होता है, तो आपको कौन-सा पल सबसे पसंद आता है?"}, "你年轻的时候，身边的人抽烟喝酒多吗？你自己呢？": {"en": "When you were young, did people around you smoke and drink a lot? What about you?", "hi": "जवानी में क्या आपके आसपास के लोग बहुत धूम्रपान और शराब पीते थे? और आप?"}, "有没有一个坏习惯，你后来下决心改掉了？是怎么做到的？": {"en": "Was there a bad habit you later made up your mind to change? How did you do it?", "hi": "क्या कोई बुरी आदत थी जिसे आपने बाद में ठानकर छोड़ दिया? आपने यह कैसे किया?"}, "你想对年轻人说一句关于身体的话，你会说什么？": {"en": "If you could say one thing to young people about looking after their health, what would it be?", "hi": "अगर आप युवाओं से सेहत के बारे में एक बात कहें, तो क्या कहेंगे?"}}, "LIFE_CHAPTERS": ["童年", "求学", "工作", "家庭", "旅行", "人生智慧"], "PILLARS": ["吃得好", "动起来", "睡得好", "放宽心", "多联系", "远离伤害"], "CHAPTERS": ["童年", "求学", "工作", "家庭", "旅行", "人生智慧", "吃得好", "动起来", "睡得好", "放宽心", "多联系", "远离伤害"], "QUESTION_LIBRARY": {"童年": ["你小时候，有没有一件现在想起来还会笑的事？", "你小时候住的地方是什么样的？", "你小时候最喜欢玩什么游戏？和谁一起玩？", "你记忆里小时候最香的一顿饭是什么？", "你小时候有没有一件宝贝，一直舍不得扔？", "你小时候过年，最盼着的是什么？"], "求学": ["你上学的地方是什么样的？还记得你的老师吗？", "你读书时最喜欢哪一门课？为什么？", "上学时有没有一位同学，你现在还很想念？", "你第一次离开家去读书，是什么心情？", "你有没有一本书，到现在还记得很清楚？"], "工作": ["你的第一份工作是什么？是怎么开始的？", "工作里有没有一个人，对你影响特别大？", "你最自豪的一件工作上的事是什么？", "工作最忙、最累的时候，你是怎么撑过来的？", "退休那一天，你心里是什么滋味？"], "家庭": ["你和爱人是怎么认识的？", "你的父母是什么样的人？你最像他们哪一点？", "孩子小时候，有没有一件事让你又好气又好笑？", "家里过年过节，有什么一直不变的习惯？", "你最想留给子孙后代的一件东西或一句话是什么？", "你家里谁做饭最好吃？你跟他（她）学过什么菜？"], "旅行": ["你去过最远的地方是哪里？那次旅行还记得什么？", "有没有一个地方，你一直想再去一次？", "年轻时出门远行，和现在有什么不一样？", "你第一次坐火车（或出远门）是去哪里？"], "人生智慧": ["回头看，你觉得自己做得最对的一个决定是什么？", "你从失败里学到的最重要的一课是什么？", "你觉得过日子，什么最重要？", "如果能对年轻时候的自己说一句话，你会说什么？", "你这一生，最感谢的人是谁？"], "吃得好": ["你年轻的时候，一天三顿都吃什么？和现在比，变了吗？", "有没有一道菜，是你觉得吃一辈子都不会腻的？", "你觉得吃饭这件事，家里有什么老规矩？", "这些年，你的口味变了吗？以前爱吃的，现在还爱吃吗？"], "动起来": ["你年轻的时候，喜欢什么运动？打球、游泳，还是跑步？", "你这一生，坚持得最久的一项活动是什么？", "现在每天你是怎么活动的？散步、太极，还是做家务？", "有没有一次运动或者爬山，让你到现在还记得？"], "睡得好": ["你年轻的时候睡得好吗？有没有熬夜的故事？", "你有没有一个睡前的小习惯，几十年都没变？", "睡不着的夜里，你都会想些什么？"], "放宽心": ["你这一生压力最大的时候是怎么过来的？", "心情不好的时候，你一般怎么让自己慢慢好起来？", "有没有一件事，一想起来你就觉得心里特别安稳？", "你年轻的时候，遇到难处会跟谁说？"], "多联系": ["你这一生，最要好的朋友是谁？你们是怎么认识的？", "现在你和老朋友、老同事还常联系吗？都聊些什么？", "家里人聚在一起的时候，你最喜欢的是哪个时刻？"], "远离伤害": ["你年轻的时候，身边的人抽烟喝酒多吗？你自己呢？", "有没有一个坏习惯，你后来下决心改掉了？是怎么做到的？", "你想对年轻人说一句关于身体的话，你会说什么？"]}};
+</script>
+<script>
+"use strict";
+/* ============================================================
+   人生故事 · 回忆录 — static single-page version for GitHub Pages.
+   Same design, wording and question library as the Muse site
+   (ren-sheng-gu-shi-hui-yi-lu v9). Stories save to Supabase when
+   a writer is signed in; otherwise they save in this browser
+   (localStorage), so the page always works.
+   ============================================================ */
+var DATA = window.LS_DATA;
+var STRINGS = DATA.STRINGS, CHAPTER_I18N = DATA.CHAPTER_I18N, QUESTION_I18N = DATA.QUESTION_I18N;
+var LIFE_CHAPTERS = DATA.LIFE_CHAPTERS, PILLARS = DATA.PILLARS, CHAPTERS = DATA.CHAPTERS;
+var QUESTION_LIBRARY = DATA.QUESTION_LIBRARY;
+var LANGS = [
+  { code: "zh", label: "中文" },
+  { code: "en", label: "English" },
+  { code: "hi", label: "हिन्दी" }
+];
+var ALL_QUESTIONS = [];
+CHAPTERS.forEach(function (c) {
+  (QUESTION_LIBRARY[c] || []).forEach(function (q) { ALL_QUESTIONS.push({ chapter: c, question: q }); });
+});
+var FIRST_QUESTION = { chapter: "童年", question: "你小时候，有没有一件现在想起来还会笑的事？" };
+
+/* ---------- small helpers ---------- */
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function fill(template, vars) {
+  if (!vars) return template;
+  var out = template;
+  Object.keys(vars).forEach(function (k) { out = out.split("{" + k + "}").join(String(vars[k])); });
+  return out;
+}
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+/* ---------- language (same behaviour as the Muse site) ---------- */
+var PREFS_KEY = "life-story-lang-prefs";
+var prefs = (function () {
+  var d = { lang: "zh", bilingual: false, second: "en" };
+  try {
+    var raw = window.localStorage.getItem(PREFS_KEY);
+    if (!raw) return d;
+    var p = JSON.parse(raw);
+    return {
+      lang: (p.lang === "en" || p.lang === "hi") ? p.lang : "zh",
+      bilingual: p.bilingual === true,
+      second: (p.second === "en" || p.second === "hi" || p.second === "zh") ? p.second : "en"
+    };
+  } catch (e) { return d; }
+})();
+function savePrefs() { try { window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
+function t(key, vars) {
+  var s = (STRINGS[prefs.lang] && STRINGS[prefs.lang][key]) || STRINGS.zh[key] || key;
+  return fill(s, vars);
+}
+function sub(key, vars) {
+  if (!prefs.bilingual || prefs.second === prefs.lang) return null;
+  var s = STRINGS[prefs.second] && STRINGS[prefs.second][key];
+  return s ? fill(s, vars) : null;
+}
+/* Main-language text with the small second-language line under it (when 双语 is on). */
+function tx(key, vars) {
+  var s = sub(key, vars);
+  return esc(t(key, vars)) + (s ? '<span class="txsub">' + esc(s) + "</span>" : "");
+}
+function chapterName(zhChapter) {
+  if (prefs.lang === "zh") return zhChapter;
+  var e = CHAPTER_I18N[zhChapter];
+  return (e && e[prefs.lang]) || zhChapter;
+}
+function chapterSub(zhChapter) {
+  if (!prefs.bilingual || prefs.second === prefs.lang) return null;
+  if (prefs.second === "zh") return zhChapter;
+  var e = CHAPTER_I18N[zhChapter];
+  return (e && e[prefs.second]) || null;
+}
+function questionText(zhQuestion) {
+  if (prefs.lang === "zh") return zhQuestion;
+  var e = QUESTION_I18N[zhQuestion];
+  return (e && e[prefs.lang]) || zhQuestion;
+}
+function questionSub(zhQuestion) {
+  if (!prefs.bilingual || prefs.second === prefs.lang) return null;
+  if (prefs.second === "zh") return zhQuestion;
+  var e = QUESTION_I18N[zhQuestion];
+  return (e && e[prefs.second]) || null;
+}
+function formatDate(iso) {
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return fill(STRINGS[prefs.lang].dateFormat || "{y}年{m}月{d}日", { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() });
+}
+
+/* ---------- weekly question (rotation as in the Muse site) ---------- */
+function mondayMs(date) {
+  var d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  var dayNum = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - dayNum);
+  return d.getTime();
+}
+var ROTATION_START_MS = Date.UTC(2026, 10, 30);
+var WEEK_MS = 7 * 24 * 3600 * 1000;
+function weeklyQuestion(answered, now) {
+  now = now || new Date();
+  var total = ALL_QUESTIONS.length;
+  var weeks = Math.max(0, Math.floor((mondayMs(now) - ROTATION_START_MS) / WEEK_MS));
+  var start = weeks % total;
+  for (var i = 0; i < total; i++) {
+    var item = ALL_QUESTIONS[(start + i) % total];
+    if (item && !answered.has(item.question)) return item;
+  }
+  return ALL_QUESTIONS[start] || FIRST_QUESTION;
+}
+
+/* ---------- story store: Supabase when signed in, else this browser ---------- */
+var LS_STORIES = "lifestory.stories.v1";
+var LS_NAME = "lifestory.bookname.v1";
+var stories = [];
+var authorName = "";
+var idCounter = 0;
+function newLocalId() { return "local-" + Date.now() + "-" + (++idCounter); }
+
+var SAMPLE_STORIES = [
+  {
+    question: "你小时候住的地方是什么样的？", chapter: "童年", kind: "story", method: "text",
+    body: "我小时候住在河边的一个小院子里。院子里有一棵大槐树，夏天全家人搬着小板凳在树下乘凉，听奶奶讲故事。房子不大，可是住得热热闹闹的，现在想起来心里还是暖暖的。"
+  },
+  {
+    question: "你和爱人是怎么认识的？", chapter: "家庭", kind: "story", method: "text",
+    body: "我们是经人介绍认识的。第一次见面是在公园门口，他穿了一件蓝布褂子，手里还拿着一本书，紧张得话都说不利索。后来才知道，他为了那次见面，提前三天就开始准备了。"
+  }
+];
+function seedSamples() {
+  var now = Date.now();
+  return SAMPLE_STORIES.map(function (s, i) {
+    return {
+      id: newLocalId(), question: s.question, chapter: s.chapter, kind: s.kind, method: s.method,
+      body: s.body, photo: null, audio: null, sharing: "private", sharing_names: "",
+      is_sample: true, sort_order: i + 1, created_at: new Date(now - (i + 1) * 86400000).toISOString(), _deleted: false
+    };
+  });
+}
+function persistLocal() {
+  try {
+    window.localStorage.setItem(LS_STORIES, JSON.stringify(stories));
+    window.localStorage.setItem(LS_NAME, authorName);
+    return true;
+  } catch (e) { return false; }
+}
+function loadLocal() {
+  try { authorName = window.localStorage.getItem(LS_NAME) || ""; } catch (e) { authorName = ""; }
+  var raw = null;
+  try { raw = window.localStorage.getItem(LS_STORIES); } catch (e) { raw = null; }
+  if (raw === null) { stories = seedSamples(); persistLocal(); return; }
+  try {
+    var parsed = JSON.parse(raw);
+    stories = Array.isArray(parsed) ? parsed : [];
+  } catch (e) { stories = []; }
+  stories.forEach(function (s) { if (s._deleted == null) s._deleted = false; });
+}
+
+/* ---------- Supabase (publishable key: public by design) ---------- */
+var SB_URL = "https://lddjmckcecocajxxzumx.supabase.co";
+var SB_KEY = "sb_publishable_O8ux8xwuFmAIU17lheGO3g_wduIQ35G";
+var sb = null;        // supabase client, if the CDN loaded
+var sbMode = false;   // true only when signed in AND the stories table answered
+var sbUser = null;
+
+function rowToStory(r) {
+  return {
+    id: String(r.id), question: r.question, chapter: r.chapter, kind: r.kind, method: r.method,
+    body: r.body || "", photo: r.photo_data || null, audio: r.audio_data || null,
+    sharing: r.sharing || "private", sharing_names: r.sharing_names || "",
+    is_sample: r.is_sample === true, sort_order: r.sort_order || 0,
+    created_at: r.created_at, _deleted: false
+  };
+}
+function storyToRow(s) {
+  return {
+    owner_id: sbUser ? sbUser.id : null,
+    question: s.question, chapter: s.chapter, kind: s.kind, method: s.method, body: s.body,
+    photo_data: s.photo || null, audio_data: s.audio || null,
+    sharing: s.sharing, sharing_names: s.sharing === "chosen" ? s.sharing_names : "",
+    is_sample: s.is_sample === true, sort_order: s.sort_order || 0
+  };
+}
+function initSupabase() {
+  try {
+    if (!window.supabase || typeof window.supabase.createClient !== "function") return Promise.resolve();
+    sb = window.supabase.createClient(SB_URL, SB_KEY);
+  } catch (e) { sb = null; return Promise.resolve(); }
+  return sb.auth.getSession().then(function (res) {
+    var session = res && res.data ? res.data.session : null;
+    if (!session || !session.user) return;
+    sbUser = session.user;
+    return sb.from("stories").select("*").is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .then(function (q) {
+        if (q.error || !q.data) { sbUser = null; return; } // table missing: stay local
+        stories = q.data.map(rowToStory);
+        sbMode = true;
+        return sb.from("profiles").select("display_name").eq("id", sbUser.id).maybeSingle()
+          .then(function (p) { if (p && p.data && p.data.display_name) authorName = p.data.display_name; })
+          .catch(function () {});
+      });
+  }).catch(function () { /* offline or blocked: local mode keeps working */ });
+}
+function remoteInsert(s) {
+  return sb.from("stories").insert(storyToRow(s)).select().single().then(function (r) {
+    if (r.error) throw r.error;
+    if (r.data) s.id = String(r.data.id);
+  });
+}
+function remoteUpdate(s) {
+  var row = storyToRow(s); delete row.owner_id;
+  row.updated_at = new Date().toISOString();
+  return sb.from("stories").update(row).eq("id", s.id).then(function (r) { if (r.error) throw r.error; });
+}
+function remoteSoftDelete(s) {
+  return sb.from("stories").update({ deleted_at: new Date().toISOString() }).eq("id", s.id)
+    .then(function (r) { if (r.error) throw r.error; });
+}
+function remoteRestore(s) {
+  return sb.from("stories").update({ deleted_at: null }).eq("id", s.id)
+    .then(function (r) { if (r.error) throw r.error; });
+}
+
+/* Create / update / delete go to Supabase when sbMode is on; any failure
+   drops back to local saving so a story is never lost. */
+function saveNewStory(s) {
+  if (sbMode) {
+    return remoteInsert(s).then(function () { return true; }).catch(function () {
+      sbMode = false; stories.unshift(s); return persistLocal();
+    });
+  }
+  stories.unshift(s);
+  return Promise.resolve(persistLocal());
+}
+function saveEditedStory(s) {
+  if (sbMode) {
+    return remoteUpdate(s).then(function () { return true; }).catch(function () {
+      sbMode = false; return persistLocal();
+    });
+  }
+  return Promise.resolve(persistLocal());
+}
+function commitDelete(s) {
+  if (sbMode) {
+    return remoteSoftDelete(s).catch(function () { sbMode = false; persistLocal(); });
+  }
+  var i = stories.indexOf(s);
+  if (i >= 0) stories.splice(i, 1);
+  persistLocal();
+  return Promise.resolve();
+}
+function commitRestore(s) {
+  if (sbMode) return remoteRestore(s).catch(function () { sbMode = false; persistLocal(); });
+  persistLocal();
+  return Promise.resolve();
+}
+function saveAuthorName() {
+  if (sbMode && sbUser) {
+    return sb.from("profiles").upsert({ id: sbUser.id, display_name: authorName })
+      .then(function () {}).catch(function () { sbMode = false; persistLocal(); });
+  }
+  persistLocal();
+  return Promise.resolve();
+}
+function visibleStories() { return stories.filter(function (s) { return !s._deleted; }); }
+function answeredSet() {
+  var set = new Set();
+  visibleStories().forEach(function (s) { if (s.kind === "story") set.add(s.question); });
+  return set;
+}
+var BOOK_CHAPTER_ORDER = CHAPTERS.concat(["诗歌", "自由写", "其他"]);
+function bookOrder() {
+  function rank(ch) { var i = BOOK_CHAPTER_ORDER.indexOf(ch); return i < 0 ? BOOK_CHAPTER_ORDER.length : i; }
+  return visibleStories().slice().sort(function (a, b) {
+    var ra = rank(a.chapter), rb = rank(b.chapter);
+    if (ra !== rb) return ra - rb;
+    if ((a.sort_order || 0) !== (b.sort_order || 0)) return (a.sort_order || 0) - (b.sort_order || 0);
+    return String(a.created_at) < String(b.created_at) ? -1 : 1;
+  });
+}
+function nextSortOrder() {
+  var m = 0;
+  stories.forEach(function (s) { if ((s.sort_order || 0) > m) m = s.sort_order || 0; });
+  return m + 1;
+}
+
+/* ---------- icons (simple line icons, currentColor) ---------- */
+var ICON_PATHS = {
+  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M9.5 19.5v-6h5v6"/>',
+  pen: '<path d="M4 20l1.2-4.2L16.6 4.4a2.1 2.1 0 0 1 3 3L8.2 18.8 4 20z"/><path d="M14.5 6.5l3 3"/>',
+  book: '<path d="M5 3.5h13.5v17H5z"/><path d="M5 3.5v17"/><path d="M9 8h6M9 12h6"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5M8.5 21.5h7"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
+  camera: '<path d="M4 8.5h3l2-2.5h6L17 8.5h3V19H4z"/><circle cx="12" cy="13" r="3.4"/>',
+  feather: '<path d="M19.5 4.5c-5.5-.5-11 2.5-13.5 8.5L4 20l7-2c6-2.5 9-8 8.5-13.5z"/><path d="M4 20C7 14 11 10 16 7.5"/>',
+  printer: '<path d="M7 8V3.5h10V8"/><rect x="4" y="8" width="16" height="8" rx="1.5"/><path d="M7 13.5h10v7H7z"/>',
+  trash: '<path d="M4.5 6.5h15M9.5 6V4h5v2M6.5 6.5l1 13.5h9l1-13.5"/><path d="M10 10.5v6M14 10.5v6"/>',
+  undo: '<path d="M8.5 6.5 4.5 10.5l4 4"/><path d="M4.5 10.5H14a5.5 5.5 0 0 1 0 11h-3.5"/>',
+  back: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+  lock: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.2" r="1.4" fill="currentColor" stroke="none"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c.8-3.4 3-5 6-5s5.2 1.6 6 5"/><circle cx="17" cy="9.5" r="2.8"/><path d="M16.5 15.2c2.3.3 3.9 1.8 4.5 4.3"/>',
+  usercheck: '<circle cx="10" cy="8.5" r="3.5"/><path d="M4 20c.7-3.4 2.9-5 6-5 1.2 0 2.3.3 3.2.8"/><path d="M14.5 18.5 17 21l4-4.5"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.3 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.3-3.9-8.5s1.3-6.1 3.9-8.5z"/>',
+  up: '<path d="M5 14.5 12 7.5l7 7"/>',
+  down: '<path d="M5 9.5 12 16.5l7-7"/>'
+};
+function icon(name, size) {
+  size = size || 24;
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[name] || "") + "</svg>";
+}
+
+/* ---------- Claude's drawings (from his prototype, as inline SVG) ---------- */
+var ART_HERO = '<svg viewBox="0 0 400 340" style="display:block;width:100%;height:auto" aria-hidden="true" focusable="false"><defs><radialGradient id="claude-lamp" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#ffe2b8" stop-opacity=".6"/><stop offset="1" stop-color="#ffe2b8" stop-opacity="0"/></radialGradient><linearGradient id="claude-page" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fbe9d2"/></linearGradient></defs><circle class="album-glow" cx="200" cy="140" r="170" fill="url(#claude-lamp)"/><ellipse cx="200" cy="300" rx="175" ry="16" fill="#3f5540" opacity=".18"/><path d="M30 80 Q115 62 198 84 V292 Q115 272 30 290Z" fill="url(#claude-page)"/><path d="M370 80 Q285 62 202 84 V292 Q285 272 370 290Z" fill="url(#claude-page)"/><path d="M198 84 V292 M202 84 V292" stroke="#e6c49c" stroke-width="2"/><g transform="rotate(-5 110 150)"><rect x="58" y="100" width="104" height="84" fill="#fff" stroke="#f0dcc2"/><rect x="66" y="108" width="88" height="62" fill="#8fa88a"/><circle cx="92" cy="130" r="9" fill="#fff"/><path d="M66 170 l26-26 18 16 14-10 30 20z" fill="#4f6b52"/><path d="M58 100 l14 0 -14 14z M162 184 l-14 0 14 -14z" fill="#e9a96b"/></g><path d="M60 214 h110 M60 232 h96 M60 250 h104" stroke="#d9b48c" stroke-width="3" stroke-linecap="round"/><g transform="rotate(4 290 160)"><rect x="236" y="104" width="108" height="92" fill="#fff" stroke="#f0dcc2"/><rect x="244" y="112" width="92" height="68" fill="#e9a96b"/><circle cx="276" cy="138" r="11" fill="#fff"/><circle cx="304" cy="140" r="9" fill="#fff"/><path d="M262 180c2-16 12-24 14-24s12 8 14 24M292 180c2-12 8-18 12-18s10 6 12 18" fill="#4f6b52"/><path d="M344 104 l-14 0 14 14z M236 196 l14 0 -14 -14z" fill="#4f6b52"/></g><path d="M238 226 h104 M238 244 h86" stroke="#d9b48c" stroke-width="3" stroke-linecap="round"/><path d="M300 232 q22 -14 40 -40" stroke="#4f6b52" stroke-width="6" stroke-linecap="round"/><path d="M340 192 l8 -12 -2 14z" fill="#e9a96b"/></svg>';
+var ART_NEWYEAR = '<svg viewBox="0 0 160 120" aria-hidden="true" focusable="false"><rect width="160" height="120" fill="#e9dcc4"/><rect y="0" width="160" height="62" fill="#d8c3a0"/><rect x="104" y="12" width="40" height="32" fill="#f4e8cf" stroke="#b89a70" stroke-width="2"/><path d="M124 12v32M104 28h40" stroke="#b89a70" stroke-width="2"/><circle cx="44" cy="52" r="10" fill="#8a6a4f"/><path d="M30 76c2-12 8-16 14-16s12 4 14 16z" fill="#6f8a6a"/><circle cx="80" cy="46" r="11" fill="#5b4433"/><path d="M64 76c2-14 9-18 16-18s14 4 16 18z" fill="#b86b4b"/><circle cx="116" cy="54" r="9" fill="#7a5a40"/><path d="M103 76c2-11 7-14 13-14s11 3 13 14z" fill="#4f6b52"/><ellipse cx="80" cy="88" rx="70" ry="16" fill="#f7f0e2" stroke="#c9b38f" stroke-width="2"/><ellipse cx="56" cy="86" rx="11" ry="5" fill="#e9a96b"/><ellipse cx="82" cy="90" rx="12" ry="5" fill="#8fa88a"/><ellipse cx="106" cy="85" rx="10" ry="5" fill="#d98b5f"/><path d="M70 66q2-8 0-14M80 64q2-8 0-14" stroke="#fff" stroke-width="1.5" opacity=".6" fill="none"/></svg>';
+var ART_TREE = '<svg viewBox="0 0 160 120" aria-hidden="true" focusable="false"><rect width="160" height="120" fill="#dfe6d8"/><rect y="78" width="160" height="42" fill="#c9b48f"/><path d="M0 78V40l22-14 22 14v38z" fill="#b5a184"/><path d="M0 40l22-14 22 14" fill="none" stroke="#6b5a45" stroke-width="3"/><rect x="16" y="56" width="12" height="22" fill="#6b5a45"/><path d="M118 78V30h40v48z" fill="#a89377"/><path d="M114 32l24-16 24 16" fill="#6b5a45"/><path d="M78 78V48" stroke="#6b5040" stroke-width="5"/><circle cx="78" cy="38" r="20" fill="#7f9a78"/><circle cx="66" cy="44" r="13" fill="#8fa88a"/><circle cx="92" cy="44" r="12" fill="#6f8a6a"/><circle cx="56" cy="98" r="9" fill="none" stroke="#3b3027" stroke-width="2.5"/><circle cx="86" cy="98" r="9" fill="none" stroke="#3b3027" stroke-width="2.5"/><path d="M56 98l12-14h12l6 14M68 84l-4-6h6M80 84l2-6" fill="none" stroke="#3b3027" stroke-width="2.5"/><circle cx="140" cy="14" r="7" fill="#e9a96b"/></svg>';
+var ART_WEDDING = '<svg viewBox="0 0 160 120" aria-hidden="true" focusable="false"><rect width="160" height="120" fill="#efe6d6"/><circle cx="80" cy="44" r="40" fill="#f6dfbf"/><path d="M20 120c8-20 30-26 40-26M140 120c-8-20-30-26-40-26" fill="#dfe6d8"/><circle cx="66" cy="44" r="11" fill="#4a382b"/><path d="M50 108c0-34 8-50 16-50s16 16 16 50z" fill="#b86b4b"/><circle cx="96" cy="46" r="10" fill="#2f2620"/><path d="M82 108c1-32 8-46 14-46s13 14 14 46z" fill="#4f6b52"/><path d="M76 72l6 4" stroke="#e9c7a4" stroke-width="5" stroke-linecap="round"/><g fill="#e9a96b"><circle cx="30" cy="22" r="3"/><circle cx="132" cy="26" r="3"/><circle cx="124" cy="12" r="2"/><circle cx="38" cy="10" r="2"/></g></svg>';
+var ALBUM = [
+  { art: ART_NEWYEAR, labelKey: "albumNewYear", promptKey: "albumNewYearPrompt", tilt: "-2.5deg" },
+  { art: ART_TREE, labelKey: "albumTree", promptKey: "albumTreePrompt", tilt: "1.8deg" },
+  { art: ART_WEDDING, labelKey: "albumWedding", promptKey: "albumWeddingPrompt", tilt: "-1.2deg" }
+];
+
+/* ---------- shared bits ---------- */
+var SHARING_OPTIONS = [
+  { value: "private", labelKey: "sharePrivate", descKey: "sharePrivateDesc", icon: "lock" },
+  { value: "members", labelKey: "shareMembers", descKey: "shareMembersDesc", icon: "users" },
+  { value: "chosen", labelKey: "shareChosen", descKey: "shareChosenDesc", icon: "usercheck" },
+  { value: "public", labelKey: "sharePublic", descKey: "sharePublicDesc", icon: "globe" }
+];
+function sharingBadgeHtml(s) {
+  var opt = SHARING_OPTIONS[0];
+  SHARING_OPTIONS.forEach(function (o) { if (o.value === s.sharing) opt = o; });
+  var label = (s.sharing === "chosen" && s.sharing_names && s.sharing_names.trim())
+    ? t("shareBadgeChosen", { names: s.sharing_names.trim() }) : t(opt.labelKey);
+  return '<span class="badge share">' + icon(opt.icon, 15) + esc(label) + "</span>";
+}
+function methodBadgeHtml(s) {
+  return '<span class="badge">' + icon(s.method === "voice" ? "mic" : "pen", 15) +
+    esc(t(s.method === "voice" ? "methodVoice" : "methodText")) + "</span>";
+}
+function kindBadgeHtml(s) {
+  if (s.kind === "poem") return '<span class="badge">' + icon("feather", 15) + esc(t("kindPoem")) + "</span>";
+  if (s.kind === "free") return '<span class="badge">' + icon("pen", 15) + esc(t("kindFree")) + "</span>";
+  return "";
+}
+function sampleBadgeHtml(s) {
+  return s.is_sample ? '<span class="badge sample">' + esc(t("sampleTag")) + "</span>" : "";
+}
+/* The four big sharing cards. Used by the write page and the edit page;
+   the container is re-rendered in place when the choice changes. */
+function sharingPickerHtml(prefix, current, names) {
+  var h = '<div class="share-grid" role="radiogroup" aria-label="' + esc(t("shareTitle")) + '">';
+  SHARING_OPTIONS.forEach(function (o) {
+    var sel = current === o.value;
+    h += '<button type="button" class="share-card' + (sel ? " sel" : "") + '" role="radio" aria-checked="' + sel +
+      '" data-share="' + o.value + '"><span class="share-ico">' + icon(o.icon, 26) + '</span><span>' +
+      '<span class="share-label">' + tx(o.labelKey) + '</span>' +
+      '<span class="share-desc">' + tx(o.descKey) + "</span></span></button>";
+  });
+  h += "</div>";
+  if (current === "chosen") {
+    h += '<div style="margin-top:16px"><label class="flabel" for="' + prefix + '-names">' + tx("shareChosenNamesLabel") +
+      '</label><input id="' + prefix + '-names" class="field" style="margin-top:8px" value="' + esc(names) +
+      '" placeholder="' + esc(t("shareChosenNamesPlaceholder")) + '"></div>';
+  }
+  if (current === "public") {
+    h += '<p class="warnbox" role="alert">' + tx("sharePublicWarning") + "</p>";
+  }
+  return h;
+}
+function bindSharingPicker(container, prefix, getState, setState) {
+  container.innerHTML = sharingPickerHtml(prefix, getState().sharing, getState().names);
+  $all("[data-share]", container).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setState({ sharing: btn.getAttribute("data-share") });
+      bindSharingPicker(container, prefix, getState, setState);
+    });
+  });
+  var namesInput = $("#" + prefix + "-names", container);
+  if (namesInput) {
+    namesInput.addEventListener("input", function () { setState({ names: namesInput.value }); });
+  }
+}
+function storyTitleHtml(s) {
+  if (s.kind !== "story") return esc(s.question);
+  var main = esc(questionText(s.question));
+  var ssub = questionSub(s.question);
+  return main + (ssub ? '<span class="txsub">' + esc(ssub) + "</span>" : "");
+}
+function storyCardHtml(s) {
+  var h = '<article class="card"><h4 class="font-song" style="font-size:20px;font-weight:600;line-height:1.45">' + storyTitleHtml(s) + "</h4>";
+  h += '<div class="badges"><span class="datetext">' + esc(formatDate(s.created_at)) + "</span>" +
+    methodBadgeHtml(s) + kindBadgeHtml(s) + sharingBadgeHtml(s) + sampleBadgeHtml(s) + "</div>";
+  if (s.photo) h += '<img class="storyphoto" src="' + s.photo + '" alt="' + esc(t("storyPhotoAlt")) + '">';
+  if (s.body) h += '<p class="storybody">' + esc(s.body) + "</p>";
+  else h += '<p class="nobody">' + tx(s.kind === "poem" ? "voiceNoBodyPoem" : "voiceNoBodyStory") + "</p>";
+  if (s.audio) h += '<audio class="player" controls src="' + s.audio + '" aria-label="' + esc(t("listenStory")) + '"></audio>';
+  h += '<div class="cardactions">';
+  h += '<button type="button" class="btn-pill" data-act="edit" data-id="' + esc(s.id) + '">' + icon("pen", 18) + tx("edit") + "</button>";
+  if (s.photo) h += '<button type="button" class="btn-pill dimtext" data-act="remove-photo" data-id="' + esc(s.id) + '">' + icon("trash", 18) + tx("removePhoto") + "</button>";
+  if (confirmingId === s.id) {
+    h += '<button type="button" class="btn-pill btn-danger" data-act="del-confirm" data-id="' + esc(s.id) + '">' + tx("confirmDelete") + "</button>";
+    h += '<button type="button" class="btn-pill" data-act="del-cancel">' + tx("cancelDelete") + "</button>";
+  } else {
+    h += '<button type="button" class="btn-pill dimtext" data-act="del" data-id="' + esc(s.id) + '">' + icon("trash", 18) +
+      tx(s.kind === "poem" ? "deletePoem" : s.kind === "free" ? "deletePiece" : "deleteStory") + "</button>";
+  }
+  h += "</div></article>";
+  return h;
+}
+
+/* ---------- app state ---------- */
+var state = { view: "home", libCat: CHAPTERS[0] };
+var confirmingId = null;
+var editingId = null;
+var pendingDelete = null;   // story hidden now, really deleted after 10s unless undone
+var pendingTimer = null;
+
+function findStory(id) {
+  for (var i = 0; i < stories.length; i++) if (String(stories[i].id) === String(id)) return stories[i];
+  return null;
+}
+
+/* ---------- home ---------- */
+function homeHtml() {
+  var week = weeklyQuestion(answeredSet());
+  var wsub = questionSub(week.question);
+  var h = '<section class="hero" aria-label="' + esc(t("introAria")) + '"><div class="wrap"><div class="hero-grid"><div>' +
+    '<h1 class="font-song">' + tx("heroT") + "</h1>" +
+    '<p class="sub">' + tx("heroP") + "</p>" +
+    '<div class="qcard"><p class="qlabel">' + tx("weekQ") + "</p>" +
+    '<p class="qtext font-song">' + esc(questionText(week.question)) +
+    (wsub ? '<span class="txsub">' + esc(wsub) + "</span>" : "") + "</p>" +
+    '<button type="button" class="btn-primary" style="margin-top:16px" data-act="start-week">' + icon("pen", 24) + tx("startW") + "</button>" +
+    "</div></div>" +
+    '<div role="img" aria-label="' + esc(t("coverAlt")) + '" style="width:100%;max-width:340px;margin:0 auto">' + ART_HERO + "</div>" +
+    "</div></div></section>";
+
+  h += '<div class="wrap">';
+  /* photo album */
+  h += '<section class="section" aria-label="' + esc(t("albumAria")) + '"><h2 class="section-title font-song">' + tx("albumTitle") + "</h2>" +
+    '<p class="hint">' + tx("albumHint") + '</p><div class="album-grid">';
+  ALBUM.forEach(function (item, i) {
+    h += '<figure class="polaroid' + (i === 2 ? " third" : "") + '" style="transform:rotate(' + item.tilt + ')">' +
+      '<button type="button" data-act="album" data-prompt="' + item.promptKey + '" aria-label="' + esc(t(item.labelKey)) + '">' + item.art + "</button>" +
+      '<figcaption class="font-song">' + tx(item.labelKey) + "</figcaption></figure>";
+  });
+  h += "</div></section>";
+  /* three steps */
+  h += '<section class="section" aria-label="' + esc(t("howT")) + '" style="padding-bottom:16px"><h2 class="section-title font-song">' + tx("howT") + '</h2><div class="steps-grid">';
+  [["sh1", "sh1d"], ["sh2", "sh2d"], ["sh3", "sh3d"]].forEach(function (pair) {
+    h += '<div class="step"><p class="st">' + tx(pair[0]) + '</p><p class="sd">' + tx(pair[1]) + "</p></div>";
+  });
+  h += "</div></section>";
+  /* write poem / free writing / my poems / book */
+  h += '<section class="section" aria-label="' + esc(t("anytimeAria")) + '" style="padding-top:16px"><div style="display:flex;flex-wrap:wrap;gap:12px">' +
+    '<button type="button" class="btn-pill" data-act="compose-poem">' + icon("feather", 22) + tx("writePoem") + "</button>" +
+    '<button type="button" class="btn-pill" data-act="compose-free">' + icon("pen", 22) + tx("freeWrite") + "</button>" +
+    '<button type="button" class="btn-pill" data-act="goto" data-view="poems">' + icon("feather", 22) + tx("poemsTitle") + "</button>" +
+    '<button type="button" class="btn-pill" data-act="goto" data-view="book">' + icon("book", 22) + tx("bookTitle") + "</button>" +
+    "</div></section>";
+  /* sign-in placeholder — phone sign-in comes next, once the SMS service is on */
+  h += '<section class="signin-panel" aria-label="' + esc(t("signInTitle")) + '"><h3>' + tx("signInTitle") + "</h3><p>" + tx("signInBody") + "</p>" +
+    '<button type="button" class="btn-big" disabled aria-disabled="true">' + tx("signInBtn") + "</button>" +
+    '<p style="margin-top:12px">' + tx("signInNote") + "</p></section>";
+  h += "</div>";
+  return h;
+}
+
+/* ---------- question library ---------- */
+function libraryHtml() {
+  var answered = answeredSet();
+  var h = '<div class="narrow"><h2 class="h2title font-song">' + tx("navLibrary") + "</h2>" +
+    '<p class="hint">' + tx("libraryHint") + '</p><p class="hint">' + tx("libraryCount") + "</p>";
+  var groups = [
+    { headingKey: "libraryGroupLife", chapters: LIFE_CHAPTERS },
+    { headingKey: "libraryGroupPillars", chapters: PILLARS }
+  ];
+  groups.forEach(function (g) {
+    h += '<h3 class="chipgroup-title font-song">' + tx(g.headingKey) + '</h3><div class="chips" role="group" aria-label="' + esc(t(g.headingKey)) + '">';
+    g.chapters.forEach(function (ch) {
+      var cs = chapterSub(ch);
+      h += '<button type="button" class="chip' + (state.libCat === ch ? " on" : "") + '" data-act="libcat" data-chapter="' + esc(ch) +
+        '" aria-pressed="' + (state.libCat === ch) + '">' + esc(chapterName(ch)) +
+        (cs ? '<span class="txsub" style="display:inline">' + esc(cs) + "</span>" : "") + "</button>";
+    });
+    h += "</div>";
+  });
+  h += '<div style="margin-top:8px">';
+  (QUESTION_LIBRARY[state.libCat] || []).forEach(function (q, qi) {
+    var label = esc(questionText(q));
+    var qsub = questionSub(q);
+    h += '<div class="qrow"><span class="qt">' + label + (qsub ? '<span class="txsub">' + esc(qsub) + "</span>" : "") + "</span>";
+    if (answered.has(q)) {
+      h += '<span class="answeredtag">' + tx("answeredTag") + "</span>";
+    } else {
+      h += '<button type="button" class="answerbtn" data-act="answer" data-chapter="' + esc(state.libCat) + '" data-qi="' + qi + '">' + tx("answerBtn") + "</button>";
+    }
+    h += "</div>";
+  });
+  h += "</div></div>";
+  return h;
+}
+
+/* ---------- my stories / my poems ---------- */
+function storiesHtml() {
+  var list = visibleStories().filter(function (s) { return s.kind !== "poem"; });
+  var h = '<div class="narrow"><h2 class="h2title font-song">' + tx("storiesTitle") + "</h2>" +
+    '<div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:12px">' +
+    '<button type="button" class="btn-pill" data-act="goto" data-view="poems">' + icon("feather", 22) + tx("poemsTitle") + "</button>" +
+    '<button type="button" class="btn-pill" data-act="goto" data-view="book">' + icon("book", 22) + tx("bookTitle") + "</button></div>";
+  if (list.length === 0) {
+    h += '<div style="margin-top:32px;text-align:center"><div class="empty-art" role="img" aria-label="' + esc(t("coverAlt")) + '">' + ART_HERO + "</div>" +
+      '<p style="margin-top:20px;font-size:20px">' + tx("storiesEmpty") + '</p><p class="hint" style="font-size:18px">' + tx("storiesEmptyHint") + "</p>" +
+      '<button type="button" class="btn-primary" style="margin-top:20px" data-act="goto" data-view="home">' + tx("goFirstStory") + "</button></div>";
+  } else {
+    h += '<div class="listcol">';
+    list.forEach(function (s) { h += storyCardHtml(s); });
+    h += "</div>" +
+      '<p class="hint" style="margin-top:24px">' + tx("bookNote") + '</p><p class="hint" style="margin-top:4px">' + tx("storiesReorderHint") + "</p>";
+  }
+  h += "</div>";
+  return h;
+}
+function poemsHtml() {
+  var list = visibleStories().filter(function (s) { return s.kind === "poem"; });
+  var h = '<div class="narrow" style="max-width:680px"><h2 class="h2title font-song">' + tx("poemsTitle") + "</h2>" +
+    '<p class="hint">' + tx("poemsSub") + "</p>" +
+    '<button type="button" class="btn-big" style="margin-top:20px" data-act="compose-poem">' + icon("feather", 28) + tx("writeNewPoem") + "</button>";
+  if (list.length === 0) {
+    h += '<div style="margin-top:32px;text-align:center"><div class="empty-art" role="img" aria-label="' + esc(t("coverAlt")) + '">' + ART_HERO + "</div>" +
+      '<p style="margin-top:20px;font-size:20px">' + tx("poemsEmpty") + '</p><p class="hint" style="font-size:18px">' + tx("poemsEmptyHint") + "</p></div>";
+  } else {
+    h += '<div class="listcol">';
+    list.forEach(function (s) { h += storyCardHtml(s); });
+    h += "</div>";
+  }
+  h += "</div>";
+  return h;
+}
+
+/* ---------- book preview ---------- */
+function bookHtml() {
+  var list = bookOrder();
+  var chaptersUsed = {};
+  list.forEach(function (s) { chaptersUsed[s.chapter] = true; });
+  var h = '<div class="bookwrap"><h2 class="h2title font-song print-hide">' + tx("bookTitle") + "</h2>" +
+    '<p class="hint print-hide">' + tx("bookSub") + "</p>" +
+    '<p class="print-hide" style="margin-top:8px;border-radius:var(--radius);background:var(--accent-soft);padding:12px 16px;font-size:16px;line-height:1.6">' + tx("bookReorderHint") + "</p>";
+
+  /* name on the cover */
+  h += '<div class="card print-hide" style="margin-top:24px"><label class="flabel" for="author-name">' + tx("bookNameLabel") + "</label>" +
+    '<div style="margin-top:8px;display:flex;gap:8px"><input id="author-name" class="field" style="flex:1;min-width:0" value="' + esc(authorName) +
+    '" placeholder="' + esc(t("bookNamePlaceholder")) + '">' +
+    '<button type="button" class="btn-pill solid" style="flex:none" data-act="save-name">' + tx("save") + "</button></div>" +
+    '<p id="name-note" style="margin-top:8px;font-size:14px" class="dimtext">' + esc(t("nameHint")) + "</p></div>";
+
+  h += '<div id="bookPrint">';
+  /* cover */
+  h += '<div style="margin-top:32px"><div class="book-cover book-cover-print"><div role="img" aria-label="' + esc(t("coverAlt")) + '" style="width:100%;max-width:280px;margin:0 auto">' + ART_HERO + "</div>" +
+    '<p class="covtitle font-song">' + esc(authorName.trim() ? t("bookCoverNamed", { name: authorName.trim() }) : t("bookCoverDefault")) + "</p>" +
+    '<p class="covseries">' + tx("bookCoverSeries") + "</p>" +
+    '<p class="covcount">' + (list.length > 0 ? esc(t("bookCoverCount", { n: list.length, c: Object.keys(chaptersUsed).length })) : esc(t("bookCoverEmpty"))) + "</p></div></div>";
+
+  /* print panel */
+  if (list.length > 0) {
+    h += '<section class="printpanel print-hide" aria-label="' + esc(t("printTitle")) + '"><h3>' + icon("printer", 26) + tx("printTitle") + "</h3>" +
+      '<p style="margin-top:8px;font-size:18px;line-height:1.65">' + tx("printIntro") + "</p>" +
+      '<button type="button" class="btn-primary" style="margin-top:16px" data-act="print">' + icon("printer", 24) + tx("printNow") + "</button>" +
+      '<p class="hint" style="margin-top:8px;font-size:16px;line-height:1.6">' + tx("printNowHint") + "</p>" +
+      '<h4>' + tx("printWaysTitle") + "</h4><ul>" +
+      '<li><p class="wt">' + tx("printWayHome") + '</p><p class="wd">' + tx("printWayHomeD") + "</p></li>" +
+      '<li><p class="wt">' + tx("printWayShop") + '</p><p class="wd">' + tx("printWayShopD") + "</p></li>" +
+      '<li><p class="wt">' + tx("printWayOnline") + '</p><p class="wd">' + tx("printWayOnlineD") + "</p></li>" +
+      "</ul></section>";
+  }
+
+  /* pages */
+  if (list.length === 0) {
+    h += '<div style="margin-top:40px;text-align:center"><p style="font-size:18px">' + tx("bookEmpty") + "</p>" +
+      '<button type="button" class="btn-primary print-hide" style="margin-top:16px" data-act="goto" data-view="home">' + tx("goWriteFirst") + "</button></div>";
+  } else {
+    h += '<div style="margin-top:40px;display:flex;flex-direction:column;gap:24px">';
+    list.forEach(function (s, i) {
+      var prev = list[i - 1], next = list[i + 1];
+      var canUp = !!prev && prev.chapter === s.chapter;
+      var canDown = !!next && next.chapter === s.chapter;
+      var chapterSize = list.filter(function (x) { return x.chapter === s.chapter; }).length;
+      var cs = chapterSub(s.chapter);
+      h += '<article class="book-page book-page-print"><div class="phead"><span class="pchap">' + esc(chapterName(s.chapter)) +
+        (cs ? '<span style="margin-left:4px" class="dimtext">' + esc(cs) + "</span>" : "") + '</span><span class="pnum">' + esc(t("bookPage", { n: i + 1 })) + "</span></div>";
+      h += '<h3 class="font-song">' + storyTitleHtml(s) + "</h3>";
+      if (s.photo) h += '<img class="storyphoto" src="' + s.photo + '" alt="' + esc(t("pagePhotoAlt")) + '">';
+      if (s.body) h += '<p class="storybody bookfont font-song">' + esc(s.body) + "</p>";
+      else h += '<p class="nobody">' + tx(s.kind === "poem" ? "pageVoiceNoBodyPoem" : "pageVoiceNoBodyStory") + "</p>";
+      if (s.audio) h += '<audio class="player print-hide" controls src="' + s.audio + '" aria-label="' + esc(t("listenPage")) + '"></audio>';
+      h += '<div class="pfoot print-hide"><span class="badges" style="margin-top:0">' + methodBadgeHtml(s) + kindBadgeHtml(s) + sharingBadgeHtml(s) + sampleBadgeHtml(s) +
+        '</span><span class="datetext">' + esc(formatDate(s.created_at)) + "</span></div>";
+      h += '<div class="movebtns print-hide">' +
+        '<button type="button" class="btn-pill" data-act="move" data-dir="up" data-id="' + esc(s.id) + '"' + (canUp ? "" : " disabled style=\"opacity:.4\"") + ">" + icon("up", 20) + tx("moveUp") + "</button>" +
+        '<button type="button" class="btn-pill" data-act="move" data-dir="down" data-id="' + esc(s.id) + '"' + (canDown ? "" : " disabled style=\"opacity:.4\"") + ">" + icon("down", 20) + tx("moveDown") + "</button>" +
+        (chapterSize > 1 && !canUp ? '<span style="font-size:14px" class="dimtext">' + tx("firstInChapter") + "</span>" : "") +
+        (chapterSize > 1 && !canDown ? '<span style="font-size:14px" class="dimtext">' + tx("lastInChapter") + "</span>" : "") +
+        "</div></article>";
+    });
+    h += '<p style="padding:16px 0;text-align:center;font-size:16px" class="dimtext">' + tx("bookEnd") + "</p>";
+    h += "</div>";
+  }
+  h += "</div></div>";
+  return h;
+}
+
+/* ---------- write page (compose) ---------- */
+var C = null; // compose state while the write page is open
+function blobToDataUrl(blob) {
+  return new Promise(function (resolve, reject) {
+    var r = new FileReader();
+    r.onload = function () { resolve(typeof r.result === "string" ? r.result : ""); };
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+function formatRecTime(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+function cleanupCompose() {
+  if (!C) return;
+  if (C._timer) { window.clearInterval(C._timer); C._timer = null; }
+  if (C._stream) { C._stream.getTracks().forEach(function (tr) { tr.stop(); }); C._stream = null; }
+  if (C._audioUrl) { URL.revokeObjectURL(C._audioUrl); C._audioUrl = null; }
+  C = null;
+}
+function openCompose(target, mode) {
+  cleanupCompose();
+  editingId = null;
+  C = {
+    target: target, mode: mode || "text", title: "", text: "",
+    photo: null, audio: null, _audioUrl: null,
+    recState: "idle", elapsed: 0, notice: null, error: null,
+    sharing: "private", names: "", saving: false,
+    _mr: null, _stream: null, _chunks: [], _timer: null
+  };
+  state.view = "compose";
+  render();
+  window.scrollTo(0, 0);
+}
+function composeKind() {
+  if (!C) return "story";
+  return C.target.type === "poem" ? "poem" : C.target.type === "free" ? "free" : "story";
+}
+function composeHtml() {
+  var kind = composeKind();
+  var tg = C.target;
+  var h = '<div class="narrow" style="max-width:760px">';
+  h += '<h2 class="h2title font-song">' + tx(tg.type === "poem" ? "poemHeading" : tg.type === "free" ? "freeHeading" : "writeStoryT") + "</h2>";
+  if (tg.type === "question" || tg.type === "album") {
+    var heading, badge;
+    if (tg.type === "question") {
+      heading = esc(questionText(tg.item.question));
+      var qs = questionSub(tg.item.question);
+      if (qs) heading += '<span class="txsub">' + esc(qs) + "</span>";
+      badge = esc(chapterName(tg.item.chapter));
+      var csb = chapterSub(tg.item.chapter);
+      if (csb) badge += ' <span style="font-size:.8em">' + esc(csb) + "</span>";
+    } else {
+      heading = tx(tg.promptKey);
+      badge = tx("albumTitle");
+    }
+    h += '<div class="questionbox"><p class="qtext font-song">' + heading + '</p><p class="hint" style="margin-top:4px">' + badge + "</p></div>";
+  }
+  if (tg.type === "question") {
+    h += '<button type="button" class="btn-pill" style="margin-top:12px" data-act="pick-other">' + tx("pickOther") + "</button>";
+  }
+  if (tg.type === "poem") h += '<p class="hint" style="font-size:18px;margin-top:8px">' + tx("poemIntro") + "</p>";
+  if (tg.type === "free") h += '<p class="hint" style="font-size:18px;margin-top:8px">' + tx("freeIntro") + "</p>";
+  if (tg.type === "album") h += '<p class="hint" style="font-size:18px;margin-top:8px">' + tx("albumIntro") + "</p>";
+
+  if (tg.type === "poem" || tg.type === "free") {
+    h += '<div style="margin-top:24px"><label class="flabel" for="c-title">' + tx(kind === "poem" ? "titlePoemLabel" : "titleFreeLabel") + "</label>" +
+      '<input id="c-title" class="field" style="margin-top:8px" value="' + esc(C.title) + '" placeholder="' + esc(t(kind === "poem" ? "titlePoemPlaceholder" : "titleFreePlaceholder")) + '"></div>';
+  }
+
+  /* Step 1: photo */
+  h += '<div class="stepbox"><h3 class="font-song">' + tx("stepPhotoTitle") + '</h3><p class="hint" style="margin-top:4px;line-height:1.6">' + tx("photoStepHint") + '</p><div id="photo-area"></div></div>';
+
+  /* Step 2: write or speak */
+  h += '<h3 class="h3title font-song" style="margin-top:40px">' + tx("stepWriteTitle") + "</h3>";
+  h += '<div class="modegrid" role="group" aria-label="' + esc(t("modeGroupLabel")) + '">' +
+    '<button type="button" class="modebtn" data-mode="voice" aria-pressed="false">' + icon("mic", 26) + tx("voiceBtn") + "</button>" +
+    '<button type="button" class="modebtn" data-mode="text" aria-pressed="false">' + icon("pen", 26) + tx("typeBtn") + "</button></div>";
+  h += '<div id="rec-area"></div>';
+  h += '<div style="margin-top:32px"><label class="flabel" id="c-textlabel" for="c-text"></label>' +
+    '<textarea id="c-text" class="field" style="margin-top:8px" rows="9"></textarea>' +
+    '<p class="countline" id="c-count" aria-live="polite"></p>' +
+    '<p class="tipbox">' + tx("keyboardMicTip") + "</p></div>";
+
+  /* Step 3: sharing */
+  h += '<div style="margin-top:40px"><h3 class="h3title font-song">' + tx("stepShareTitle") + '</h3><p class="hint" style="margin-top:4px">' + tx("shareHint") + '</p><div id="share-area" style="margin-top:16px"></div></div>';
+
+  h += '<p id="c-error"></p>';
+  h += '<div style="margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;gap:12px">' +
+    '<button type="button" class="btn-save" id="c-save">' + tx(kind === "poem" ? "savePoem" : kind === "free" ? "savePiece" : "saveStory") + "</button>" +
+    '<button type="button" class="btn-pill" data-act="compose-back">' + tx("later") + "</button></div>";
+  h += "</div>";
+  return h;
+}
+function photoAreaHtml(photo, prefix) {
+  if (photo) {
+    return '<img class="storyphoto" src="' + photo + '" alt="' + esc(t("photoAltPicked")) + '">' +
+      '<p class="hint" style="margin-top:8px">' + tx("photoOnTopNote") + "</p>" +
+      '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">' +
+      '<label class="btn-pill solid" style="cursor:pointer">' + icon("camera", 22) + tx("changePhoto") +
+      '<input type="file" accept="image/jpeg,image/png" style="display:none" id="' + prefix + '-photo-input" aria-label="' + esc(t("changePhoto")) + '"></label>' +
+      '<button type="button" class="btn-pill" id="' + prefix + '-photo-remove">' + icon("trash", 20) + tx("deleteThisPhoto") + "</button></div>";
+  }
+  return '<label class="bigphoto"><span class="bp-t">' + icon("camera", 30) + tx("addPhoto") + '</span><span class="bp-s">' + tx("photoPickHint") + "</span>" +
+    '<input type="file" accept="image/jpeg,image/png" style="display:none" id="' + prefix + '-photo-input" aria-label="' + esc(t("addPhoto")) + '"></label>';
+}
+function bindPhotoArea(area, prefix, getPhoto, setPhoto, setError) {
+  area.innerHTML = photoAreaHtml(getPhoto(), prefix);
+  var input = $("#" + prefix + "-photo-input", area);
+  if (input) {
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      input.value = "";
+      if (!file) return;
+      if (file.type !== "image/jpeg" && file.type !== "image/png") { setError(t("photoFormatError")); return; }
+      setError(null);
+      blobToDataUrl(file).then(function (url) {
+        setPhoto(url);
+        bindPhotoArea(area, prefix, getPhoto, setPhoto, setError);
+      }).catch(function () { setError(t("photoReadError")); });
+    });
+  }
+  var rm = $("#" + prefix + "-photo-remove", area);
+  if (rm) rm.addEventListener("click", function () { setPhoto(null); bindPhotoArea(area, prefix, getPhoto, setPhoto, setError); });
+}
+function recAreaHtml() {
+  if (C.recState === "done" && C.audio) {
+    return '<p style="text-align:center;font-size:18px">' + tx("listenFirst") + '</p>' +
+      '<audio class="player" controls src="' + C._audioUrl + '" aria-label="' + esc(t("listenMine")) + '"></audio>' +
+      '<div style="text-align:center"><button type="button" class="btn-pill" id="rec-redo" style="margin-top:16px">' + icon("mic", 22) + tx("redo") + "</button></div>" +
+      recNoticeHtml();
+  }
+  var recording = C.recState === "recording";
+  return '<button type="button" class="recbtn' + (recording ? " recording-pulse" : "") + '" id="rec-btn" aria-label="' + esc(t(recording ? "stopRecordLabel" : "startRecordLabel")) + '">' +
+    icon(recording ? "stop" : "mic", recording ? 44 : 52) + "</button>" +
+    '<p style="margin-top:16px;text-align:center;font-size:18px">' +
+    (recording
+      ? tx("recordingNow") + ' <span style="font-weight:600">' + formatRecTime(C.elapsed) + "</span><br>" + tx("recordingHint")
+      : tx("tapToRecord") + '<br><span class="dimtext">' + tx("tapToRecordHint") + "</span>") +
+    "</p>" + recNoticeHtml();
+}
+function recNoticeHtml() {
+  return C.notice ? '<p class="noticebox">' + tx(C.notice) + "</p>" : "";
+}
+function updateRecArea() {
+  var area = $("#rec-area");
+  if (!area || !C) return;
+  area.innerHTML = C.mode === "voice" ? '<div class="recwrap">' + recAreaHtml() + "</div>" : "";
+  var btn = $("#rec-btn", area);
+  if (btn) btn.addEventListener("click", function () { if (C.recState === "recording") stopRecording(); else startRecording(); });
+  var redo = $("#rec-redo", area);
+  if (redo) redo.addEventListener("click", function () {
+    if (C._audioUrl) URL.revokeObjectURL(C._audioUrl);
+    C._audioUrl = null; C.audio = null; C.recState = "idle"; updateRecArea();
+  });
+}
+function startRecording() {
+  if (!C) return;
+  C.error = null; C.notice = null; showComposeError();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+    C.notice = "noMicDevice"; updateRecArea(); return;
+  }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    if (!C) { stream.getTracks().forEach(function (tr) { tr.stop(); }); return; }
+    C._stream = stream;
+    var mr = new MediaRecorder(stream);
+    C._chunks = [];
+    mr.ondataavailable = function (e) { if (e.data.size > 0) C._chunks.push(e.data); };
+    mr.onstop = function () {
+      if (C._stream) { C._stream.getTracks().forEach(function (tr) { tr.stop(); }); C._stream = null; }
+      var blob = new Blob(C._chunks, { type: mr.mimeType || "audio/webm" });
+      if (blob.size === 0) { C.recState = "idle"; C.notice = "noSound"; updateRecArea(); return; }
+      blobToDataUrl(blob).then(function (url) {
+        if (!C) return;
+        C.audio = url;
+        C._audioUrl = URL.createObjectURL(blob);
+        C.recState = "done";
+        updateRecArea();
+      }).catch(function () { if (C) { C.recState = "idle"; C.notice = "recSaveFail"; updateRecArea(); } });
+    };
+    C._mr = mr;
+    mr.start();
+    C.recState = "recording"; C.elapsed = 0;
+    C._timer = window.setInterval(function () { if (C) { C.elapsed++; updateRecArea(); } }, 1000);
+    updateRecArea();
+  }).catch(function () { if (C) { C.notice = "micDenied"; updateRecArea(); } });
+}
+function stopRecording() {
+  if (!C) return;
+  if (C._timer) { window.clearInterval(C._timer); C._timer = null; }
+  if (C._mr && C._mr.state !== "inactive") C._mr.stop();
+  else { C.recState = "idle"; updateRecArea(); }
+}
+function composeTextLabel() {
+  var kind = composeKind();
+  if (C.mode === "voice") return t("textLabelVoice");
+  return t(kind === "poem" ? "textLabelTextPoem" : kind === "free" ? "textLabelTextFree" : "textLabelTextStory");
+}
+function updateComposeMode() {
+  $all(".modebtn").forEach(function (b) {
+    var on = b.getAttribute("data-mode") === C.mode;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var ta = $("#c-text");
+  if (ta) {
+    ta.rows = C.mode === "voice" ? 6 : 9;
+    ta.placeholder = t(C.mode === "voice" ? "textPlaceholderVoice" : composeKind() === "poem" ? "textPlaceholderPoem" : "textPlaceholderPlain");
+  }
+  var lbl = $("#c-textlabel");
+  if (lbl) lbl.textContent = composeTextLabel();
+  updateRecArea();
+  updateCharCount();
+}
+function updateCharCount() {
+  var el = $("#c-count");
+  if (!el || !C) return;
+  el.innerHTML = (C.text.length > 0 ? esc(t("charCount", { n: C.text.length })) + " · " : "") + esc(t("noLimitNote"));
+}
+function showComposeError() {
+  var el = $("#c-error");
+  if (!el || !C) return;
+  el.innerHTML = C.error ? '<span class="errbox" role="alert" style="display:block">' + esc(C.error) + "</span>" : "";
+}
+function bindCompose() {
+  var titleInput = $("#c-title");
+  if (titleInput) titleInput.addEventListener("input", function () { C.title = titleInput.value; });
+  var area = $("#photo-area");
+  bindPhotoArea(area, "c", function () { return C.photo; }, function (v) { C.photo = v; }, function (e) { C.error = e; showComposeError(); });
+  $all(".modebtn").forEach(function (b) {
+    b.addEventListener("click", function () { C.mode = b.getAttribute("data-mode"); updateComposeMode(); });
+  });
+  var ta = $("#c-text");
+  ta.value = C.text;
+  ta.addEventListener("input", function () { C.text = ta.value; updateCharCount(); });
+  var shareArea = $("#share-area");
+  bindSharingPicker(shareArea, "compose", function () { return { sharing: C.sharing, names: C.names }; },
+    function (patch) { if (patch.sharing) C.sharing = patch.sharing; if (patch.names != null) C.names = patch.names; });
+  updateComposeMode();
+  showComposeError();
+  $("#c-save").addEventListener("click", saveCompose);
+}
+function saveCompose() {
+  if (!C || C.saving) return;
+  var kind = composeKind(), tg = C.target;
+  C.error = null;
+  if (C.recState === "recording") { C.error = t("errRecording"); showComposeError(); return; }
+  if ((tg.type === "poem" || tg.type === "free") && !C.title.trim()) {
+    C.error = t(kind === "poem" ? "errNeedTitlePoem" : "errNeedTitleFree"); showComposeError(); return;
+  }
+  if (C.mode === "text" && !C.text.trim()) {
+    C.error = t(kind === "poem" ? "errNeedTextPoem" : kind === "free" ? "errNeedTextFree" : "errNeedTextStory");
+    showComposeError(); return;
+  }
+  if (C.mode === "voice" && !C.text.trim() && !C.audio) {
+    C.error = t(kind === "poem" ? "errNeedVoicePoem" : kind === "free" ? "errNeedVoiceFree" : "errNeedVoiceStory");
+    showComposeError(); return;
+  }
+  if (C.sharing === "chosen" && !C.names.trim()) { C.error = t("errNeedNames"); showComposeError(); return; }
+
+  var question, chapter;
+  if (tg.type === "question") { question = tg.item.question; chapter = tg.item.chapter; }
+  else if (tg.type === "album") { question = t(tg.promptKey); chapter = "其他"; }
+  else { question = C.title.trim(); chapter = kind === "poem" ? "诗歌" : "自由写"; }
+
+  var story = {
+    id: newLocalId(), question: question, chapter: chapter, kind: kind, method: C.mode,
+    body: C.text.trim(), photo: C.photo, audio: C.mode === "voice" ? C.audio : null,
+    sharing: C.sharing, sharing_names: C.sharing === "chosen" ? C.names.trim() : "",
+    is_sample: false, sort_order: nextSortOrder(), created_at: new Date().toISOString(), _deleted: false
+  };
+  C.saving = true;
+  var btn = $("#c-save");
+  if (btn) { btn.disabled = true; btn.textContent = t("saving"); }
+  saveNewStory(story).then(function (ok) {
+    cleanupCompose();
+    state.view = kind === "poem" ? "poems" : "stories";
+    render();
+    window.scrollTo(0, 0);
+    if (!ok) window.setTimeout(function () { /* saved in memory only */ }, 0);
+  });
+}
+
+/* ---------- edit page ---------- */
+var E = null; // edit state
+function openEdit(id) {
+  var s = findStory(id);
+  if (!s) return;
+  cleanupCompose();
+  editingId = s.id;
+  E = {
+    story: s, title: s.question, body: s.body, sharing: s.sharing, names: s.sharing_names || "",
+    newPhoto: null, photoRemoved: false, error: null, saving: false
+  };
+  state.view = "edit";
+  render();
+  window.scrollTo(0, 0);
+}
+function editDisplayPhoto() {
+  if (E.newPhoto) return E.newPhoto;
+  if (E.photoRemoved) return null;
+  return E.story.photo;
+}
+function editHtml() {
+  var s = E.story;
+  var h = '<div class="narrow" style="max-width:680px"><div class="backrow">' +
+    '<button type="button" class="btn-pill" data-act="edit-back">' + icon("back", 20) + tx("back") + "</button>" +
+    '<span class="badge" style="padding:8px 16px;font-size:16px">' + tx("edit") + "</span></div>";
+  h += '<div style="margin-top:24px"><label class="flabel" for="e-title">' + tx("editTitleLabel") + "</label>" +
+    '<input id="e-title" class="field" style="margin-top:8px;font-size:20px" value="' + esc(E.title) + '"></div>';
+  h += '<div style="margin-top:24px"><p class="flabel">' + tx("editPhotoLabel") + '</p><div id="e-photo-area" style="margin-top:8px"></div></div>';
+  if (s.audio) h += '<audio class="player" controls src="' + s.audio + '" aria-label="' + esc(t("listenStory")) + '"></audio>';
+  h += '<div style="margin-top:24px"><label class="flabel" for="e-body">' + tx("editBodyLabel") + "</label>";
+  if (s.method === "voice") h += '<p class="hint" style="margin-top:4px">' + tx("editBodyVoiceHint") + "</p>";
+  h += '<textarea id="e-body" class="field" style="margin-top:8px" rows="9"></textarea>' +
+    '<p class="countline" id="e-count" aria-live="polite"></p></div>';
+  h += '<div style="margin-top:32px"><h3 class="h3title font-song">' + tx("editShareLabel") + '</h3><div id="e-share-area" style="margin-top:12px"></div></div>';
+  h += '<p id="e-error"></p>';
+  h += '<div style="margin-top:32px;display:flex;flex-direction:column;gap:12px">' +
+    '<button type="button" class="btn-big" style="min-height:64px;font-size:24px;border-radius:var(--radius)" id="e-save">' + tx("editSave") + "</button>" +
+    '<button type="button" class="btn-pill" style="justify-content:center;min-height:56px;font-size:20px;border-radius:var(--radius)" data-act="edit-back">' + tx("editCancel") + "</button></div>";
+  h += "</div>";
+  return h;
+}
+function showEditError() {
+  var el = $("#e-error");
+  if (!el || !E) return;
+  el.innerHTML = E.error ? '<span class="errbox" role="alert" style="display:block">' + esc(E.error) + "</span>" : "";
+}
+function updateEditCount() {
+  var el = $("#e-count");
+  if (!el || !E) return;
+  el.innerHTML = (E.body.length > 0 ? esc(t("charCount", { n: E.body.length })) + " · " : "") + esc(t("noLimitNote"));
+}
+function bindEdit() {
+  var s = E.story;
+  var ti = $("#e-title");
+  ti.addEventListener("input", function () { E.title = ti.value; });
+  var area = $("#e-photo-area");
+  var renderPhoto = function () {
+    var photo = editDisplayPhoto();
+    if (!photo && !s.photo && !E.newPhoto) {
+      area.innerHTML = '<p class="hint">' + tx("editAddPhotoHint") + "</p>" + photoAreaHtml(null, "e");
+    } else {
+      area.innerHTML = photoAreaHtml(photo, "e");
+    }
+    var input = $("#e-photo-input", area);
+    if (input) input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      input.value = "";
+      if (!file) return;
+      if (file.type !== "image/jpeg" && file.type !== "image/png") { E.error = t("photoFormatError"); showEditError(); return; }
+      E.error = null; showEditError();
+      blobToDataUrl(file).then(function (url) { E.newPhoto = url; E.photoRemoved = false; renderPhoto(); })
+        .catch(function () { E.error = t("photoReadError"); showEditError(); });
+    });
+    var rm = $("#e-photo-remove", area);
+    if (rm) rm.addEventListener("click", function () { E.newPhoto = null; E.photoRemoved = true; renderPhoto(); });
+  };
+  renderPhoto();
+  var ta = $("#e-body");
+  ta.value = E.body;
+  ta.addEventListener("input", function () { E.body = ta.value; updateEditCount(); });
+  updateEditCount();
+  bindSharingPicker($("#e-share-area"), "edit", function () { return { sharing: E.sharing, names: E.names }; },
+    function (patch) { if (patch.sharing) E.sharing = patch.sharing; if (patch.names != null) E.names = patch.names; });
+  showEditError();
+  $("#e-save").addEventListener("click", function () {
+    if (!E || E.saving) return;
+    E.error = null;
+    if (!E.title.trim()) { E.error = t("editNeedTitle"); showEditError(); return; }
+    if (s.method === "text" && !E.body.trim()) { E.error = t("editNeedBody"); showEditError(); return; }
+    if (E.sharing === "chosen" && !E.names.trim()) { E.error = t("errNeedNames"); showEditError(); return; }
+    s.question = E.title.trim();
+    s.body = E.body;
+    s.sharing = E.sharing;
+    s.sharing_names = E.sharing === "chosen" ? E.names.trim() : "";
+    if (E.newPhoto) s.photo = E.newPhoto;
+    else if (E.photoRemoved) s.photo = null;
+    E.saving = true;
+    var btn = $("#e-save");
+    if (btn) { btn.disabled = true; btn.textContent = t("saving"); }
+    saveEditedStory(s).then(function () {
+      E = null; editingId = null;
+      state.view = s.kind === "poem" ? "poems" : "stories";
+      render();
+      window.scrollTo(0, 0);
+    });
+  });
+}
+
+/* ---------- delete with undo ---------- */
+function requestDelete(id) {
+  var s = findStory(id);
+  if (!s) return;
+  confirmingId = null;
+  s._deleted = true;
+  pendingDelete = s;
+  render();
+  if (pendingTimer) window.clearTimeout(pendingTimer);
+  pendingTimer = window.setTimeout(function () {
+    var st = pendingDelete;
+    pendingDelete = null;
+    pendingTimer = null;
+    if (st) commitDelete(st);
+    renderUndo();
+  }, 10000);
+}
+function undoDelete() {
+  if (!pendingDelete) return;
+  pendingDelete._deleted = false;
+  var st = pendingDelete;
+  pendingDelete = null;
+  if (pendingTimer) { window.clearTimeout(pendingTimer); pendingTimer = null; }
+  commitRestore(st);
+  render();
+}
+function renderUndo() {
+  var bar = $("#undobar");
+  if (!bar) return;
+  if (pendingDelete) {
+    bar.style.display = "flex";
+    bar.innerHTML = '<div class="inner"><span>' + esc(t("deletedNote")) + '</span><button type="button" data-act="undo">' + icon("undo", 18) + esc(t("undo")) + "</button></div>";
+  } else {
+    bar.style.display = "none";
+    bar.innerHTML = "";
+  }
+}
+
+/* ---------- book reorder ---------- */
+function moveStory(id, dir) {
+  var list = bookOrder();
+  var idx = -1;
+  list.forEach(function (s, i) { if (String(s.id) === String(id)) idx = i; });
+  if (idx < 0) return;
+  var s = list[idx];
+  var other = dir === "up" ? list[idx - 1] : list[idx + 1];
+  if (!other || other.chapter !== s.chapter) return;
+  var tmp = s.sort_order || 0;
+  s.sort_order = other.sort_order || 0;
+  other.sort_order = tmp;
+  if (s.sort_order === other.sort_order) { s.sort_order += dir === "up" ? -0.5 : 0.5; }
+  saveEditedStory(s);
+  saveEditedStory(other);
+  render();
+}
+
+/* ---------- chrome: top bar + bottom nav ---------- */
+function renderChrome() {
+  var top = $("#topbar");
+  var others = LANGS.filter(function (l) { return l.code !== prefs.lang; });
+  var h = '<div class="inner"><button type="button" class="sitename font-song" data-act="goto" data-view="home">人生故事<span class="en">Life Story</span></button>' +
+    '<div class="langgroup" role="group" aria-label="' + esc(t("language")) + '">';
+  LANGS.forEach(function (l) {
+    h += '<button type="button" class="langchip' + (prefs.lang === l.code ? " on" : "") + '" data-act="lang" data-lang="' + l.code + '" aria-pressed="' + (prefs.lang === l.code) + '">' + esc(l.label) + "</button>";
+  });
+  h += '<label class="bilingual-toggle"><input type="checkbox" id="bilingual-toggle"' + (prefs.bilingual ? " checked" : "") + ">" + esc(t("bilingual")) + "</label>";
+  if (prefs.bilingual) {
+    h += '<select id="second-lang" class="secondlang" aria-label="' + esc(t("secondLangHint")) + '">';
+    others.forEach(function (l) {
+      h += '<option value="' + l.code + '"' + (prefs.second === l.code ? " selected" : "") + ">+ " + esc(l.label) + "</option>";
+    });
+    h += "</select>";
+  }
+  h += "</div></div>";
+  top.innerHTML = h;
+
+  var active = C ? "write" : editingId ? null : (state.view === "poems" || state.view === "book") ? "stories" : state.view;
+  var items = [
+    { key: "home", labelKey: "navHome", ic: "home" },
+    { key: "write", labelKey: "navWrite", ic: "pen" },
+    { key: "stories", labelKey: "navStories", ic: "book" },
+    { key: "library", labelKey: "navLibrary", ic: "list" }
+  ];
+  var n = '<div class="inner">';
+  items.forEach(function (it) {
+    n += '<button type="button" data-act="nav" data-tab="' + it.key + '"' + (active === it.key ? ' aria-current="page"' : "") +
+      ' class="' + (active === it.key ? "on" : "") + '">' + icon(it.ic, 28) + "<span>" + tx(it.labelKey) + "</span></button>";
+  });
+  n += "</div>";
+  var nav = $("#bottomnav");
+  nav.setAttribute("aria-label", t("mainNavLabel"));
+  nav.innerHTML = n;
+}
+
+/* ---------- render + routing ---------- */
+function render() {
+  renderChrome();
+  var view = $("#view");
+  var html = "";
+  if (C) html = composeHtml();
+  else if (E) html = editHtml();
+  else if (state.view === "home") html = homeHtml();
+  else if (state.view === "library") html = libraryHtml();
+  else if (state.view === "stories") html = storiesHtml();
+  else if (state.view === "poems") html = poemsHtml();
+  else if (state.view === "book") html = bookHtml();
+  view.innerHTML = html;
+  if (C) bindCompose();
+  else if (E) bindEdit();
+  renderUndo();
+  document.documentElement.lang = prefs.lang === "zh" ? "zh-CN" : prefs.lang;
+}
+function setView(v) {
+  cleanupCompose();
+  E = null; editingId = null;
+  confirmingId = null;
+  state.view = v;
+  render();
+  window.scrollTo(0, 0);
+}
+function startWeekWrite() {
+  openCompose({ type: "question", item: weeklyQuestion(answeredSet()) }, "text");
+}
+
+document.addEventListener("click", function (ev) {
+  var el = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
+  if (!el) return;
+  var act = el.getAttribute("data-act");
+  if (act === "goto") setView(el.getAttribute("data-view"));
+  else if (act === "nav") {
+    var tab = el.getAttribute("data-tab");
+    if (tab === "write") startWeekWrite();
+    else setView(tab);
+  }
+  else if (act === "lang") {
+    var code = el.getAttribute("data-lang");
+    if (code !== prefs.lang) {
+      if (prefs.second === code) prefs.second = prefs.lang;
+      prefs.lang = code;
+      savePrefs();
+      render();
+    }
+  }
+  else if (act === "start-week") startWeekWrite();
+  else if (act === "album") openCompose({ type: "album", promptKey: el.getAttribute("data-prompt") }, "text");
+  else if (act === "compose-poem") openCompose({ type: "poem" }, "text");
+  else if (act === "compose-free") openCompose({ type: "free" }, "text");
+  else if (act === "libcat") { state.libCat = el.getAttribute("data-chapter"); render(); }
+  else if (act === "answer") {
+    var ch = el.getAttribute("data-chapter");
+    var qi = parseInt(el.getAttribute("data-qi"), 10);
+    var q = (QUESTION_LIBRARY[ch] || [])[qi];
+    if (q) openCompose({ type: "question", item: { chapter: ch, question: q } }, "text");
+  }
+  else if (act === "pick-other") { cleanupCompose(); state.view = "library"; render(); window.scrollTo(0, 0); }
+  else if (act === "compose-back") { cleanupCompose(); render(); }
+  else if (act === "edit") openEdit(el.getAttribute("data-id"));
+  else if (act === "edit-back") { E = null; editingId = null; render(); }
+  else if (act === "remove-photo") {
+    var s1 = findStory(el.getAttribute("data-id"));
+    if (s1) { s1.photo = null; saveEditedStory(s1); render(); }
+  }
+  else if (act === "del") { confirmingId = el.getAttribute("data-id"); render(); }
+  else if (act === "del-cancel") { confirmingId = null; render(); }
+  else if (act === "del-confirm") requestDelete(el.getAttribute("data-id"));
+  else if (act === "undo") undoDelete();
+  else if (act === "move") { if (!el.disabled) moveStory(el.getAttribute("data-id"), el.getAttribute("data-dir")); }
+  else if (act === "print") window.print();
+  else if (act === "save-name") {
+    var input = $("#author-name");
+    if (input) {
+      authorName = input.value;
+      saveAuthorName();
+      render();
+      var note = $("#name-note");
+      if (note) {
+        note.textContent = t("nameSaved");
+        window.setTimeout(function () { var n2 = $("#name-note"); if (n2) n2.textContent = t("nameHint"); }, 2500);
+      }
+    }
+  }
+});
+document.addEventListener("change", function (ev) {
+  if (ev.target && ev.target.id === "bilingual-toggle") {
+    prefs.bilingual = ev.target.checked;
+    savePrefs();
+    render();
+  } else if (ev.target && ev.target.id === "second-lang") {
+    prefs.second = ev.target.value;
+    savePrefs();
+    render();
+  }
+});
+
+/* ---------- start ---------- */
+loadLocal();
+render();
+initSupabase().then(function () {
+  if (sbMode && !C && !E) render();
+});
+
+</script>
+</body>
+</html>
