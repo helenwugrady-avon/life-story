@@ -29,23 +29,40 @@ the four sharing levels, the book preview and printing.
   save **in the browser on that device** (localStorage), so the page
   always works. Two clearly marked sample stories （示例） appear the
   first time, just like in the Muse prototype.
-- The sign-in button on the home page is a **labelled placeholder**:
-  phone-number sign-in comes next, once the text-message (SMS)
-  service inside Supabase is switched on together with Helen.
+- **Sign-in is real, and there are no text messages.** On the home
+  page the writer chooses one of two ways, both with a password they
+  pick themselves (at least 6 characters):
+  - **Email** — a real email address + password.
+  - **Phone number** — country picker (China +86 first) + number +
+    password. Under the hood the number becomes a private
+    account name shaped like an email
+    (`8613800000000@phone.lifestory.local`) because Supabase sign-in
+    works with email + password; the writer only ever sees their
+    phone number. No SMS is ever sent — there is no Twilio.
+  Registration also asks first + last name, saved to the writer's
+  `profiles` row (with the phone number for phone accounts; an email
+  account's address lives in the account itself). Signed-in writers
+  can change their own password, and their own phone number or email
+  (they first type the current password to prove it is them).
 
-## The two next steps
+## Status and the one remaining setting
 
-1. **Run the SQL in Supabase.** Sign in at supabase.com → open the
-   "lifestory" project → SQL Editor → New query → paste the whole of
-   `supabase-schema.sql` → Run. (Plain instructions are also written
-   at the top of that file.)
-2. **Turn on GitHub Pages.** In the `life-story` repository:
-   Settings → Pages → "Build and deployment" → Source: *Deploy from a
-   branch* → Branch: `main`, folder `/ (root)` → Save. A few minutes
-   later the site is live at
-   https://helenwugrady-avon.github.io/life-story/
-   The custom domain **renshenggushi.com** can be pointed at it later,
-   once Helen buys it.
+- The SQL (`supabase-schema.sql`) has been run in the "lifestory"
+  Supabase project, and GitHub Pages is on — the site is live at
+  https://helenwugrady-avon.github.io/life-story/
+  The custom domain **renshenggushi.com** can be pointed at it later,
+  once Helen buys it.
+- **One Supabase setting is still needed** (Helen, in the dashboard):
+  open the "lifestory" project → **Authentication → Providers →
+  Email** → make sure the Email provider is **enabled**, and turn
+  **"Confirm email" OFF**. It must be off because phone accounts use
+  an address that has no inbox, and real-email writers should also
+  get in straight away. The trade-off, in one sentence: anyone who
+  knows a writer's password can sign in as them, so passwords matter
+  — there is no confirmation step to catch a stranger.
+  Until this is set, sign-in may ask for an email confirmation the
+  writer cannot complete; the site shows a gentle message and keeps
+  saving on the device, so nothing is lost.
 
 ## About the key in the code
 
