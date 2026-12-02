@@ -10,22 +10,13 @@
    sage gradient hero #eef2e7 -> #c3d0b9, deep sage #4f6b52 buttons,
    warm apricot #e9a96b accents, text #33261c, big text (18-19px body). */
 :root{
-  color-scheme: light dark;
+  color-scheme: light;
   --bg:#fdfbf7; --surface:#ffffff; --surface-warm:#f2ebda;
   --text:#171310; --dim:#5f5044; --border:#e2d8c3;
   --accent:#4f6b52; --accent-deep:#3d5541; --accent-soft:#eef2e7;
   --hero-from:#eef2e7; --hero-to:#c3d0b9;
   --apricot:#e9a96b; --apricot-deep:#b06f2e; --on-accent:#ffffff;
   --radius:16px;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#241d16; --surface:#2f2820; --surface-warm:#3a3126;
-    --text:#f3ecdd; --dim:#c4b7a3; --border:#4e4433;
-    --accent:#8fae94; --accent-deep:#b3cbb6; --accent-soft:#33402f;
-    --hero-from:#33402f; --hero-to:#4f6b52;
-    --apricot:#e9a96b; --apricot-deep:#eda963; --on-accent:#1c2a1f;
-  }
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
@@ -106,6 +97,7 @@ main{padding-bottom:calc(7rem + env(safe-area-inset-bottom))}
 .displaybtn.on .displaystate{color:var(--on-accent)}
 @media screen{
   html.darktheme{
+    color-scheme: dark;
     --bg:#241d16; --surface:#2f2820; --surface-warm:#3a3126;
     --text:#f3ecdd; --dim:#c4b7a3; --border:#4e4433;
     --accent:#8fae94; --accent-deep:#b3cbb6; --accent-soft:#33402f;
