@@ -1469,7 +1469,14 @@ function writeChoiceHtml() {
 function homeHtml() {
   var week = weeklyQuestion(answeredSet());
   var wsub = questionSub(week.question);
-  var h = '<section class="hero" aria-label="' + esc(t("introAria")) + '"><div class="wrap">' +
+  /* Helen's direction (2026-12-02): the font and colour choice sits
+     at the very top of the home page — first thing under the top
+     bar, above the hero and today's question — so a reader settles
+     their eyes before any reading, not after. The same shared card
+     as everywhere else (title line included), moved here, not
+     copied; it no longer appears further down this page. */
+  var h = '<div class="wrap">' + displaySettingsHtml() + "</div>";
+  h += '<section class="hero" aria-label="' + esc(t("introAria")) + '"><div class="wrap">' +
     '<h1 class="font-song">' + tx("heroT") + "</h1>" +
     '<p class="sub">' + tx("heroP") + "</p>" +
     signinHtml() +
@@ -1491,8 +1498,6 @@ function homeHtml() {
     "</div></div>";
   if (showWriteChoice) h += writeChoiceHtml();
   h += "</section>";
-
-  h += displaySettingsHtml();
 
   /* my stories: just the most recent one or two, or one gentle line */
   var recent = recentStories();
