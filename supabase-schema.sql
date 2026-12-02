@@ -81,6 +81,14 @@ create table if not exists public.stories (
 create index if not exists stories_owner_idx on public.stories (owner_id);
 create index if not exists stories_sharing_idx on public.stories (sharing);
 
+-- Optional extra column, added later: for a story told by dictation,
+-- "body" holds the lightly tidied reading version and original_body
+-- keeps the words exactly as they were spoken (word-for-word).
+-- The website works without it (saving is retried without the column),
+-- but run this line once so the verbatim copy is stored in the
+-- database too. Safe to re-run.
+alter table public.stories add column if not exists original_body text;
+
 -- ------------------------------------------------------------
 -- Turn the locks on.
 -- ------------------------------------------------------------
