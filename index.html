@@ -104,10 +104,37 @@ main{padding-bottom:calc(7rem + env(safe-area-inset-bottom))}
     --hero-from:#33402f; --hero-to:#4f6b52;
     --apricot:#e9a96b; --apricot-deep:#eda963;
   }
-  html.bigtext .storybody{font-size:23px; line-height:1.85}
-  html.bigtext .nobody{font-size:21px}
-  html.bigtext .qcard .qtext{font-size:30px}
-  html.bigtext .questionbox .qtext{font-size:27px}
+  /* 字更大， second step (Helen, 2026-12-02): the first step (+15%) was
+     too small to see on a real phone — she saw the dark background
+     change but no font change. Reading text now steps up by roughly a
+     third, so the difference is obvious at a glance. Buttons, nav,
+     chips and the top bar keep their sizes (already large); only the
+     words a person sits and reads grow. Screen only, like the dark
+     theme — print keeps its own sizes. */
+  html.bigtext .storybody{font-size:27px; line-height:1.9}
+  html.bigtext .nobody{font-size:24px; line-height:1.85}
+  html.bigtext .qcard .qtext{font-size:34px}
+  html.bigtext .questionbox .qtext{font-size:31px}
+  html.bigtext .helperline{font-size:26px; line-height:1.65}
+  html.bigtext .helperbrief{font-size:23px}
+  html.bigtext .helperstatus{font-size:20px}
+  html.bigtext .hero .sub{font-size:21px}
+  html.bigtext .step .sd{font-size:21px}
+  html.bigtext .qrow .qt{font-size:21px}
+  html.bigtext textarea.field{font-size:21px; line-height:1.7}
+  html.bigtext .hint,
+  html.bigtext .dictatenote,
+  html.bigtext .countline,
+  html.bigtext .tipbox,
+  html.bigtext .noticebox,
+  html.bigtext .cleanlabel,
+  html.bigtext .share-desc,
+  html.bigtext .printpanel .wd,
+  html.bigtext .signin-panel p,
+  html.bigtext .displaytitle{font-size:19px}
+  html.bigtext .dictatestatus,
+  html.bigtext .errbox,
+  html.bigtext .warnbox{font-size:20px}
 }
 
 /* Bottom nav */
