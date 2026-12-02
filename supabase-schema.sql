@@ -89,6 +89,15 @@ create index if not exists stories_sharing_idx on public.stories (sharing);
 -- database too. Safe to re-run.
 alter table public.stories add column if not exists original_body text;
 
+-- One extra column for stories that carry MORE THAN ONE photo: the
+-- photos column holds all of a story's photos as JSON text (the
+-- first one is still the cover, and still also saved in photo_data).
+-- Same story as original_body above: until this line is run, saving
+-- still works — the cover photo saves as before, and only the extra
+-- photos stay on the writer's own device. Safe to run any time;
+-- running it twice is harmless.
+alter table public.stories add column if not exists photos text;
+
 -- ------------------------------------------------------------
 -- Turn the locks on.
 -- ------------------------------------------------------------
