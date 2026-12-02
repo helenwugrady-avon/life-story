@@ -98,6 +98,13 @@ alter table public.stories add column if not exists original_body text;
 -- running it twice is harmless.
 alter table public.stories add column if not exists photos text;
 
+-- The helper's name: at sign-up each writer names their little
+-- conversational helper （小青 by default), and the name is kept in
+-- their profile row so it follows them across devices. Until this
+-- line is run, the website keeps the name on the writer's own
+-- device only — everything works either way.
+alter table public.profiles add column if not exists assistant_name text;
+
 -- ------------------------------------------------------------
 -- Turn the locks on.
 -- ------------------------------------------------------------
