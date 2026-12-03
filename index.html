@@ -2689,6 +2689,52 @@ window.addEventListener("resize", function () {
   }, 150);
 });
 
+/* The bottom nav is fixed too, and its height is NOT fixed: with
+   bilingual labels the words wrap to two or three lines, and the
+   big-text choice makes the nav taller still. The page used to
+   guess a fixed padding (7rem) under <main>, which left the last
+   buttons on a page trapped behind the nav whenever the nav grew
+   past the guess (Helen, 2026-12-03: the middle family-side choice
+   on the invite page, hidden behind the nav). So measure the real
+   nav — the same way the top notice bar above is measured — and
+   give <main> exactly that much room plus a comfortable gap, so
+   the last content on every page can always scroll fully clear.
+   The undo bar floats just above the nav, so its height follows
+   the same measurement. A value is only written when it changes,
+   so measuring can never feed back into layout. Print is not
+   affected: the print rules zero the padding with !important,
+   which wins over this inline style. */
+var _navClearPad = -1;
+var _navClearUndo = -1;
+function fitBottomClearance() {
+  var nav = $("#bottomnav");
+  var view = $("#view");
+  if (!nav || !view) return;
+  var h = nav.offsetHeight || 0;
+  if (!h) return;
+  var pad = h + 28;
+  if (pad !== _navClearPad) {
+    _navClearPad = pad;
+    view.style.paddingBottom = pad + "px";
+  }
+  var bar = $("#undobar");
+  if (bar) {
+    var above = h + 12;
+    if (above !== _navClearUndo) {
+      _navClearUndo = above;
+      bar.style.bottom = above + "px";
+    }
+  }
+}
+var _navResizeT = null;
+window.addEventListener("resize", function () {
+  if (_navResizeT) return;
+  _navResizeT = window.setTimeout(function () {
+    _navResizeT = null;
+    fitBottomClearance();
+  }, 150);
+});
+
 /* The notice can be read aloud by the same voice the helper uses.
    This tap is also what phones require before a page may speak, so
    nothing ever autoplays. Tapping again — or closing the bar — stops
@@ -4910,6 +4956,9 @@ function render() {
     var pg = document.getElementById("type-group-poem");
     if (pg && typeof pg.scrollIntoView === "function") { try { pg.scrollIntoView({ block: "start" }); } catch (e) {} }
   }
+  /* the nav was just rebuilt and the display choices re-applied, so
+     its height is final for this page: re-measure the clearance */
+  fitBottomClearance();
 }
 function scrollWriteChoiceIntoView() {
   var el = document.getElementById("write-choice");
