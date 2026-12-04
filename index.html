@@ -106,6 +106,14 @@ main{padding-bottom:calc(7rem + env(safe-area-inset-bottom))}
     --apricot:#e9a96b; --apricot-deep:#eda963; --on-accent:#1c2a1f;
     --alertred:#ff9d94;
   }
+  /* boot veil: covers the first paint until the saved sign-in is
+     restored, so a returning writer never sees the signed-out front
+     page flash by (Helen asked for this fix, 2026-12-04). It hides
+     when the start-up check finishes, and its own inline timer plus
+     a start-up timer guarantee it can never trap anyone. */
+  #bootveil{position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text)}
+  #bootveil .bv-in{text-align:center; font-size:22px; line-height:1.6}
+  #bootveil .bv-leaf{font-size:42px}
   /* 字更大， second step (Helen, 2026-12-02): the first step (+15%) was
      too small to see on a real phone — she saw the dark background
      change but no font change. Reading text now steps up by roughly a
@@ -683,6 +691,8 @@ try {
 </script>
 </head>
 <body>
+<div id="bootveil" class="print-hide" aria-hidden="true"><div class="bv-in"><div class="bv-leaf">🌱</div><div id="bootveil-text">正在打开…</div></div></div>
+<script>window.setTimeout(function(){var v=document.getElementById('bootveil');if(v)v.style.display='none';},7000);</script>
 <div id="inapp-notice" class="print-hide" role="note" hidden></div>
 <a id="skiplink" class="skiplink" href="#view">跳到主要内容</a>
 <header id="topbar"></header>
@@ -5625,7 +5635,6 @@ function famTreeHtml() {
     h += "</div></div>";
   });
   h += "</div></div>";
-  if (empty) h += '<p class="hint" style="font-size:18px;margin-top:10px">' + tx("famNone") + "</p>";
   h += '<div class="ftree-legend">' +
     '<span class="ftree-leg"><span class="sw sw-lit"></span>' + esc(t("famTreeLit")) + "</span>" +
     '<span class="ftree-leg"><span class="sw sw-grey"></span>' + esc(t("famTreeGrey")) + "</span>" +
@@ -6642,14 +6651,21 @@ document.addEventListener("change", function (ev) {
 });
 
 /* ---------- start ---------- */
+function hideBootVeil() { var v = document.getElementById("bootveil"); if (v) v.style.display = "none"; }
 loadLocal();
 loadProfileLocal();
+(function () {
+  var bv = document.getElementById("bootveil-text");
+  if (bv) bv.textContent = { zh: "正在打开…", en: "Opening…", hi: "खुल रहा है…" }[prefs.lang] || "正在打开…";
+})();
 render();
 initSupabase().then(function () {
   /* an invite landing also re-renders once the connection is
      ready, so its preview can load (signed out or in) */
   if ((sbMode || state.view === "invite") && !C && !E) render();
+  hideBootVeil();
 });
+window.setTimeout(hideBootVeil, 6000);
 
 </script>
 </body>
