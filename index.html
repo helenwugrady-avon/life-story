@@ -680,9 +680,23 @@ html.bigtext .ftree-node .tword,html.bigtext .ftree-node .tstories{font-size:18p
 <script>
 /* The reader's saved display choices （字更大 / 深色） go onto the page
    before anything is drawn, so a returning reader never sees a flash
-   of the wrong size or theme. The main script keeps them in step. */
+   of the wrong size or theme. The main script keeps them in step.
+   A shared link can also carry its language (?lang=en, also zh / hi /
+   es): a valid parameter is folded into the saved prefs here, before
+   first paint, so the whole page — boot veil included — opens in that
+   language. The main script applies the same rule. */
 try {
   var _dp = JSON.parse(window.localStorage.getItem("life-story-lang-prefs") || "null");
+  var _lm = /[?&]lang=([A-Za-z]{2})(?=&|#|$)/.exec(window.location.search || "");
+  var _ll = _lm ? _lm[1].toLowerCase() : null;
+  if (_ll === "zh" || _ll === "en" || _ll === "hi" || _ll === "es") {
+    if (!_dp) _dp = {};
+    if (_dp.lang !== _ll) {
+      _dp.lang = _ll;
+      try { window.localStorage.setItem("life-story-lang-prefs", JSON.stringify(_dp)); } catch (e) {}
+    }
+    document.documentElement.lang = _ll === "zh" ? "zh-CN" : _ll;
+  }
   if (!_dp || _dp.bigText !== false) document.documentElement.classList.add("bigtext");
   if (!_dp || _dp.dark !== false) document.documentElement.classList.add("darktheme");
 } catch (e) {}
@@ -690,7 +704,22 @@ try {
 </head>
 <body>
 <div id="bootveil" class="print-hide" aria-hidden="true"><div class="bv-in"><div class="bv-leaf">🌱</div><div id="bootveil-text">正在打开…</div></div></div>
-<script>window.setTimeout(function(){var v=document.getElementById('bootveil');if(v)v.style.display='none';},7000);</script>
+<script>
+/* The boot veil speaks the visitor's language from the first frame:
+   a ?lang= link parameter wins, then the saved preference. The main
+   script sets the same text again when it starts. */
+try {
+  var _vm = /[?&]lang=([A-Za-z]{2})(?=&|#|$)/.exec(window.location.search || "");
+  var _vl = _vm ? _vm[1].toLowerCase() : null;
+  if (_vl !== "zh" && _vl !== "en" && _vl !== "hi" && _vl !== "es") {
+    var _vp = JSON.parse(window.localStorage.getItem("life-story-lang-prefs") || "null");
+    _vl = _vp && (_vp.lang === "en" || _vp.lang === "hi" || _vp.lang === "es") ? _vp.lang : "zh";
+  }
+  var _vt = document.getElementById('bootveil-text');
+  if (_vt) _vt.textContent = { zh: "正在打开…", en: "Opening…", hi: "खुल रहा है…", es: "Abriendo…" }[_vl];
+} catch (e) {}
+window.setTimeout(function(){var v=document.getElementById('bootveil');if(v)v.style.display='none';},7000);
+</script>
 <div id="inapp-notice" class="print-hide" role="note" hidden></div>
 <a id="skiplink" class="skiplink" href="#view">跳到主要内容</a>
 <header id="topbar"></header>
@@ -764,6 +793,16 @@ var prefs = (function () {
   } catch (e) { return d; }
 })();
 function savePrefs() { try { window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
+/* A shared link can carry its language: ?lang=en (also zh / hi / es).
+   A valid parameter wins over the saved choice and becomes the new
+   saved preference; an invalid or absent one changes nothing. The
+   head script applies the same rule before first paint. */
+var urlLang = (function () {
+  var m = /[?&]lang=([A-Za-z]{2})(?=&|#|$)/.exec(window.location.search || "");
+  var l = m ? m[1].toLowerCase() : null;
+  return (l === "zh" || l === "en" || l === "hi" || l === "es") ? l : null;
+})();
+if (urlLang && urlLang !== prefs.lang) { prefs.lang = urlLang; savePrefs(); }
 function t(key, vars) {
   var s = (STRINGS[prefs.lang] && STRINGS[prefs.lang][key]) || STRINGS.zh[key] || key;
   return fill(s, vars);
